@@ -10,6 +10,9 @@
       <button class="new-chat-button" @click="$emit('new-session')">
         <span>➕ 开启新对话</span>
       </button>
+      <button class="new-chat-button nearby-search-button" @click="goSearch">
+        <span>🔍 附近搜索</span>
+      </button>
     </div>
     <SessionList
       @select-session="id => $emit('select-session', id)"
@@ -19,9 +22,15 @@
 </template>
 
 <script setup>
+import { useRouter } from 'vue-router';
 import { useUiStore } from '../stores/ui';
 import SessionList from './SessionList.vue';
 
 defineEmits(['select-session', 'new-session']);
 const ui = useUiStore();
+const router = useRouter();
+
+function goSearch() {
+  router.push('/search');
+}
 </script>
