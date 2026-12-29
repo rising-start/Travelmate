@@ -246,16 +246,26 @@ travel-assistant/
 {
   "success": true,
   "data": {
-    "center": "杭州西湖",
+    "center": "杭州西湖",     // 回显请求的 center，或 "lat, lng"
     "lat": 30.246,
     "lng": 120.15,
     "category": "food",
-    "keyword": "火锅",
+    "keyword": "火锅",        // 归一化后的关键词（命中分类别名时为空串）
     "page": 1,
     "pageSize": 25,
     "total": 47,
     "hasMore": true,
-    "items": []
+    "items": [
+      {
+        "name": "示例火锅店",
+        "distance": 320,
+        "address": "杭州市西湖区示例路 1 号",
+        "tel": "0571-00000000",
+        "type": "餐饮服务;火锅店",
+        "lng": 120.152,
+        "lat": 30.248
+      }
+    ]
   }
 }
 ```
