@@ -75,13 +75,20 @@ import { useRoute, useRouter } from 'vue-router';
 import SearchBar from '../components/SearchBar.vue';
 import PoiListItem from '../components/PoiListItem.vue';
 import { useSearchStore } from '../stores/search';
+import { useUiStore } from '../stores/ui';
 
 const route = useRoute();
 const router = useRouter();
 const search = useSearchStore();
+const ui = useUiStore();
 const sentinel = ref(null);
 const supportsObserver = typeof IntersectionObserver !== 'undefined';
+const QUERY_KEYS = ['keyword', 'category', 'center', 'lat', 'lng'];
 let observer = null;
+
+function querySignature(query) {
+  return QUERY_KEYS.map(key => String((query || {})[key] ?? '')).join('|');
+}
 
 function observeSentinel(element) {
   if (observer) {
@@ -107,6 +114,21 @@ watch(sentinel, element => {
   observeSentinel(element);
 });
 
+watch(
+  () => search.loading,
+  isLoading => {
+    if (
+      !isLoading &&
+      search.hasMore &&
+      !search.error &&
+      sentinel.value &&
+      supportsObserver
+    ) {
+      observeSentinel(sentinel.value);
+    }
+  }
+);
+
 function goBackToSearch() {
   router.replace({ path: '/search', query: search.buildQuery() });
 }
@@ -129,6 +151,8 @@ function onCenter(payload) {
 function onUseLocation() {
   if (search.useCurrentLocation()) {
     goBackToSearch();
+  } else {
+    ui.showToast('暂无可用的当前定位，请手动输入地点', 'warning');
   }
 }
 
@@ -145,6 +169,18 @@ onMounted(async () => {
     await search.search();
   }
 });
+
+watch(
+  () => route.query,
+  async query => {
+    if (querySignature(query) === querySignature(search.buildQuery())) {
+      return;
+    }
+    if (search.initFromQuery(query)) {
+      await search.search();
+    }
+  }
+);
 
 onBeforeUnmount(() => {
   if (observer) {

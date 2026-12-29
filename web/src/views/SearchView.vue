@@ -54,7 +54,7 @@
 </template>
 
 <script setup>
-import { computed, onMounted } from 'vue';
+import { computed, onMounted, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import SearchBar from '../components/SearchBar.vue';
 import PoiListItem from '../components/PoiListItem.vue';
@@ -74,6 +74,10 @@ const showMoreButton = computed(
 );
 
 const QUERY_KEYS = ['keyword', 'category', 'center', 'lat', 'lng'];
+
+function querySignature(query) {
+  return QUERY_KEYS.map(key => String((query || {})[key] ?? '')).join('|');
+}
 
 function syncUrl() {
   const next = search.buildQuery();
@@ -130,4 +134,16 @@ onMounted(() => {
     runSearch();
   }
 });
+
+watch(
+  () => route.query,
+  query => {
+    if (querySignature(query) === querySignature(search.buildQuery())) {
+      return;
+    }
+    if (search.initFromQuery(query)) {
+      runSearch();
+    }
+  }
+);
 </script>
