@@ -53,3 +53,7 @@ export function postReverseGeocode(latitude, longitude) {
 export function getIpLocation() {
   return request('/api/ip-location');
 }
+
+export function searchPoi(params) {
+  return post('/api/poi/search', params);
+}
