@@ -408,6 +408,7 @@ const server = http.createServer((req, res) => {
   const isSpaRoute =
     req.method === 'GET' &&
     !requestedPath.startsWith('/api/') &&
+    requestedPath !== '/api' &&
     path.extname(requestedPath) === '';
 
   fs.readFile(filePath, (error, content) => {

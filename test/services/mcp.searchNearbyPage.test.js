@@ -128,6 +128,7 @@ describe('MCP.searchNearbyPage', () => {
       { longitude: 120, latitude: 30 },
       {}
     );
+    expect(res.pois[0].name).toBe('C');
     expect(res.pois[0].address).toBe('');
     expect(res.pois[0].tel).toBe('');
     expect(res.pois[0].type).toBe('餐饮服务');
