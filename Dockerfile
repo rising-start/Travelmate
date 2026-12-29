@@ -1,3 +1,12 @@
+# 阶段一：构建 Vue 3 前端
+FROM node:18-alpine AS web-builder
+WORKDIR /build
+COPY web/package*.json ./
+RUN npm ci
+COPY web/ ./
+RUN npm run build
+
+# 阶段二：运行后端服务 + 托管前端产物
 FROM node:18-alpine
 
 # 创建非root用户
@@ -15,6 +24,9 @@ RUN npm install --production
 
 # 复制应用代码
 COPY . .
+
+# 复制前端构建产物
+COPY --from=web-builder /build/dist ./web/dist
 
 # 设置文件权限
 RUN chown -R travel-assistant:nodejs /app

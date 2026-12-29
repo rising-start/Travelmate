@@ -1,0 +1,2 @@
+# 统一文本文件换行符为 LF，避免 Windows 下 CRLF 触发 eslint linebreak-style 报错
+* text=auto eol=lf

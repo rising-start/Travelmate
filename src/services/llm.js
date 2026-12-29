@@ -11,7 +11,7 @@ const {
   getScoreWeights,
   getRouteFilterThresholds,
   getSystemPrompt,
-  getWeatherAdvicePrompt,
+  getWeatherAdvicePrompt
 } = require('../config/config');
 const { sanitizeUserInput } = require('../utils/inputGuard');
 
@@ -82,7 +82,7 @@ class LLMService {
     for (let attempt = 0; attempt <= maxRetries; attempt++) {
       if (attempt > 0) {
         console.log(`LLM API请求重试 ${attempt}/${maxRetries}...`);
-        await new Promise((resolve) => setTimeout(resolve, retryDelayMs));
+        await new Promise(resolve => setTimeout(resolve, retryDelayMs));
       }
 
       try {
@@ -103,9 +103,9 @@ class LLMService {
             model: getLlmModel(),
             messages: [
               { role: 'system', content: optimizedSystemPrompt },
-              { role: 'user', content: safeUserInput },
+              { role: 'user', content: safeUserInput }
             ],
-            temperature: 0.1,
+            temperature: Number(process.env.LLM_TEMPERATURE ?? 0.1)
           });
 
           const url = new URL(`${this.baseUrl}/chat/completions`);
@@ -117,14 +117,14 @@ class LLMService {
             headers: {
               'Content-Type': 'application/json',
               Authorization: `Bearer ${this.apiKey}`,
-              'Content-Length': Buffer.byteLength(data),
-            },
+              'Content-Length': Buffer.byteLength(data)
+            }
           };
 
-          const req = https.request(options, (res) => {
+          const req = https.request(options, res => {
             clearTimeout(timeout);
             let responseData = '';
-            res.on('data', (chunk) => {
+            res.on('data', chunk => {
               responseData += chunk;
             });
             res.on('end', () => {
@@ -185,7 +185,7 @@ class LLMService {
             });
           });
 
-          req.on('error', (error) => {
+          req.on('error', error => {
             clearTimeout(timeout);
             console.error('LLM API请求失败:', error);
             resolve(null);
@@ -206,7 +206,7 @@ class LLMService {
 
           this.cache.set(cacheKey, {
             data: result,
-            expiresAt: Date.now() + ttl,
+            expiresAt: Date.now() + ttl
           });
 
           return result;
@@ -233,12 +233,12 @@ class LLMService {
             origin: llmResult.origin,
             destination: llmResult.destination,
             time: llmResult.time,
-            poi_search: llmResult.poi_search,
+            poi_search: llmResult.poi_search
           });
 
           return {
             thought: '识别到复杂行程规划意图',
-            answer: `您的行程规划需求已收到：从${llmResult.origin}到${llmResult.destination}，时间：${llmResult.time || '未指定'}。\n\n请提供更多具体信息，我将为您生成详细的行程方案。`,
+            answer: `您的行程规划需求已收到：从${llmResult.origin}到${llmResult.destination}，时间：${llmResult.time || '未指定'}。\n\n请提供更多具体信息，我将为您生成详细的行程方案。`
           };
         }
 
@@ -295,7 +295,7 @@ class LLMService {
                         type: '骑行',
                         duration: bicyclingRoute.duration,
                         distance: bicyclingRoute.distance,
-                        cost: bicyclingRoute.cost,
+                        cost: bicyclingRoute.cost
                       });
                     }
                   } catch (error) {
@@ -315,7 +315,7 @@ class LLMService {
                         type: '步行',
                         duration: walkingRoute.duration,
                         distance: walkingRoute.distance,
-                        cost: walkingRoute.cost,
+                        cost: walkingRoute.cost
                       });
                     }
                   } catch (error) {
@@ -323,8 +323,8 @@ class LLMService {
                   }
                 }
 
-                const bicyclingScheme = schemes.find((s) => s.type === '骑行');
-                const walkingScheme = schemes.find((s) => s.type === '步行');
+                const bicyclingScheme = schemes.find(s => s.type === '骑行');
+                const walkingScheme = schemes.find(s => s.type === '步行');
                 if (bicyclingScheme && walkingScheme) {
                   let bicyclingDistance = 0;
                   let walkingDistance = 0;
@@ -333,11 +333,11 @@ class LLMService {
                     typeof bicyclingScheme.distance === 'number' ||
                     !isNaN(bicyclingScheme.distance)
                   ) {
-                    bicyclingDistance = parseInt(bicyclingScheme.distance);
+                    bicyclingDistance = parseInt(bicyclingScheme.distance, 10);
                   } else {
                     const match = bicyclingScheme.distance.match(/(\d+)米/);
                     if (match) {
-                      bicyclingDistance = parseInt(match[1]);
+                      bicyclingDistance = parseInt(match[1], 10);
                     }
                   }
 
@@ -345,11 +345,11 @@ class LLMService {
                     typeof walkingScheme.distance === 'number' ||
                     !isNaN(walkingScheme.distance)
                   ) {
-                    walkingDistance = parseInt(walkingScheme.distance);
+                    walkingDistance = parseInt(walkingScheme.distance, 10);
                   } else {
                     const match = walkingScheme.distance.match(/(\d+)米/);
                     if (match) {
-                      walkingDistance = parseInt(match[1]);
+                      walkingDistance = parseInt(match[1], 10);
                     }
                   }
 
@@ -368,11 +368,11 @@ class LLMService {
                       typeof scheme.distance === 'number' ||
                       !isNaN(scheme.distance)
                     ) {
-                      distance = parseInt(scheme.distance);
+                      distance = parseInt(scheme.distance, 10);
                     } else {
                       const match = scheme.distance.match(/(\d+)米/);
                       if (match) {
-                        distance = parseInt(match[1]);
+                        distance = parseInt(match[1], 10);
                       } else if (scheme.distance.match(/(\d+(\.\d+)?)公里/)) {
                         distance =
                           parseFloat(
@@ -401,13 +401,13 @@ class LLMService {
                   destinationCity
                 );
 
-                schemes.forEach((scheme) => {
+                schemes.forEach(scheme => {
                   let distanceKm = 0;
                   if (
                     typeof scheme.distance === 'number' ||
                     !isNaN(scheme.distance)
                   ) {
-                    distanceKm = parseInt(scheme.distance) / 1000;
+                    distanceKm = parseInt(scheme.distance, 10) / 1000;
                   } else {
                     const distanceMatch =
                       scheme.distance.match(/(\d+(\.\d+)?)公里/);
@@ -427,7 +427,7 @@ class LLMService {
                     if (distanceKm > thresholds.WALKING_MAX_KM) {
                       rejectedSchemes.push({
                         ...scheme,
-                        reason: '距离较远，不建议步行',
+                        reason: '距离较远，不建议步行'
                       });
                     } else if (
                       distanceKm >= thresholds.WALKING_WARN_KM &&
@@ -436,7 +436,7 @@ class LLMService {
                       filteredSchemes.push({
                         ...scheme,
                         notRecommended: true,
-                        reason: '距离较远，不建议步行',
+                        reason: '距离较远，不建议步行'
                       });
                     } else {
                       filteredSchemes.push(scheme);
@@ -445,7 +445,7 @@ class LLMService {
                     if (distanceKm > thresholds.BICYCLING_MAX_KM) {
                       rejectedSchemes.push({
                         ...scheme,
-                        reason: '距离较远，不建议骑行',
+                        reason: '距离较远，不建议骑行'
                       });
                     } else {
                       filteredSchemes.push(scheme);
@@ -457,7 +457,7 @@ class LLMService {
                     if (!isSameCity && distanceKm > thresholds.TRANSIT_MAX_KM) {
                       rejectedSchemes.push({
                         ...scheme,
-                        reason: '距离较远，建议选择高铁或飞机',
+                        reason: '距离较远，建议选择高铁或飞机'
                       });
                     } else {
                       filteredSchemes.push(scheme);
@@ -482,7 +482,7 @@ class LLMService {
                     typeof scheme.distance === 'number' ||
                     !isNaN(scheme.distance)
                   ) {
-                    const distanceNum = parseInt(scheme.distance);
+                    const distanceNum = parseInt(scheme.distance, 10);
                     if (distanceNum >= 1000) {
                       formattedDistance = `${(distanceNum / 1000).toFixed(1)}公里`;
                     } else {
@@ -551,7 +551,7 @@ class LLMService {
                       typeof scheme.distance === 'number' ||
                       !isNaN(scheme.distance)
                     ) {
-                      const distanceNum = parseInt(scheme.distance);
+                      const distanceNum = parseInt(scheme.distance, 10);
                       if (distanceNum >= 1000) {
                         formattedDistance = `${(distanceNum / 1000).toFixed(1)}公里`;
                       } else {
@@ -604,48 +604,48 @@ class LLMService {
                         origin: originWeather ? originWeather.airQuality : null,
                         destination: destinationWeather
                           ? destinationWeather.airQuality
-                          : null,
-                      },
+                          : null
+                      }
                     },
-                    advice: weatherAdvice,
-                  },
+                    advice: weatherAdvice
+                  }
                 };
               } else {
                 return {
                   thought: '地理编码失败',
-                  answer: '无法获取起点或终点的位置信息，请检查地址是否正确',
+                  answer: '无法获取起点或终点的位置信息，请检查地址是否正确'
                 };
               }
             } catch (error) {
               console.error('地理编码过程出错:', error);
               return {
                 thought: '地理编码出错',
-                answer: '处理地理位置时发生错误，请稍后重试',
+                answer: '处理地理位置时发生错误，请稍后重试'
               };
             }
           } else {
             return {
               thought: '地理编码工具不可用',
-              answer: '系统暂时无法处理地理编码请求',
+              answer: '系统暂时无法处理地理编码请求'
             };
           }
         } else {
           return {
             thought: '不是路线规划意图',
             answer:
-              '抱歉，我没有理解您的需求。您可以告诉我出发地和目的地，我来帮您规划路线。',
+              '抱歉，我没有理解您的需求。您可以告诉我出发地和目的地，我来帮您规划路线。'
           };
         }
       } else {
         return {
           thought: 'LLM返回格式错误',
-          answer: '无法理解您的输入，请尝试重新描述您的出行需求。',
+          answer: '无法理解您的输入，请尝试重新描述您的出行需求。'
         };
       }
     } catch (error) {
       console.error('ReAct循环执行失败:', error);
       return {
-        error: '处理请求时发生错误，请稍后重试',
+        error: '处理请求时发生错误，请稍后重试'
       };
     }
   }
@@ -660,10 +660,10 @@ class LLMService {
 
     schemes.forEach((scheme, index) => {
       const durationMatch = scheme.duration.match(/(\d+)分钟/);
-      const duration = durationMatch ? parseInt(durationMatch[1]) : 0;
+      const duration = durationMatch ? parseInt(durationMatch[1], 10) : 0;
 
       const costMatch = scheme.cost.match(/¥(\d+)/);
-      const cost = costMatch ? parseInt(costMatch[1]) : 0;
+      const cost = costMatch ? parseInt(costMatch[1], 10) : 0;
 
       let distance = 0;
       if (typeof scheme.distance === 'number') {
@@ -671,7 +671,7 @@ class LLMService {
       } else {
         const distanceMatch = scheme.distance.match(/(\d+)米/);
         if (distanceMatch) {
-          distance = parseInt(distanceMatch[1]);
+          distance = parseInt(distanceMatch[1], 10);
         }
       }
 
@@ -701,34 +701,36 @@ class LLMService {
 
     const optimalDurationMatch = optimalScheme.duration.match(/(\d+)分钟/);
     const optimalDuration = optimalDurationMatch
-      ? parseInt(optimalDurationMatch[1])
+      ? parseInt(optimalDurationMatch[1], 10)
       : 0;
 
     const optimalCostMatch = optimalScheme.cost.match(/¥(\d+)/);
-    const optimalCost = optimalCostMatch ? parseInt(optimalCostMatch[1]) : 0;
+    const optimalCost = optimalCostMatch
+      ? parseInt(optimalCostMatch[1], 10)
+      : 0;
 
     const optimalDistance =
       typeof optimalScheme.distance === 'number'
         ? optimalScheme.distance
-        : parseInt(optimalScheme.distance.match(/(\d+)米/)?.[1] || 0);
+        : parseInt(optimalScheme.distance.match(/(\d+)米/)?.[1] || 0, 10);
 
     let totalDuration = 0;
     let totalCost = 0;
     let totalDistance = 0;
     let count = 0;
 
-    allSchemes.forEach((scheme) => {
+    allSchemes.forEach(scheme => {
       if (scheme !== optimalScheme) {
         const durationMatch = scheme.duration.match(/(\d+)分钟/);
-        const duration = durationMatch ? parseInt(durationMatch[1]) : 0;
+        const duration = durationMatch ? parseInt(durationMatch[1], 10) : 0;
 
         const costMatch = scheme.cost.match(/¥(\d+)/);
-        const cost = costMatch ? parseInt(costMatch[1]) : 0;
+        const cost = costMatch ? parseInt(costMatch[1], 10) : 0;
 
         const distance =
           typeof scheme.distance === 'number'
             ? scheme.distance
-            : parseInt(scheme.distance.match(/(\d+)米/)?.[1] || 0);
+            : parseInt(scheme.distance.match(/(\d+)米/)?.[1] || 0, 10);
 
         totalDuration += duration;
         totalCost += cost;
@@ -769,7 +771,7 @@ class LLMService {
     for (const city of COMMON_CITIES) {
       if (address.includes(city)) {
         const isStreetName = EXCLUDED_STREET_NAMES.some(
-          (street) => street.includes(city) && address.includes(street)
+          street => street.includes(city) && address.includes(street)
         );
         if (!isStreetName) {
           return city;
@@ -810,7 +812,7 @@ class LLMService {
       /去\s*(.+?)\s*从\s*(.+?)\s*$/,
       /从\s*(.+?)\s*出发.*?去\s*(.+?)\s*$/,
       /(.+?)\s*->\s*(.+?)\s*$/,
-      /(.+?)\s*->\s*(.+?)$/,
+      /(.+?)\s*->\s*(.+?)$/
     ];
 
     for (const pattern of routePatterns) {
@@ -855,7 +857,7 @@ class LLMService {
                       type: '骑行',
                       duration: bicyclingRoute.duration,
                       distance: bicyclingRoute.distance,
-                      cost: bicyclingRoute.cost,
+                      cost: bicyclingRoute.cost
                     });
                   }
                 }
@@ -870,7 +872,7 @@ class LLMService {
                       type: '步行',
                       duration: walkingRoute.duration,
                       distance: walkingRoute.distance,
-                      cost: walkingRoute.cost,
+                      cost: walkingRoute.cost
                     });
                   }
                 }
@@ -912,14 +914,14 @@ class LLMService {
                         origin: originWeather ? originWeather.airQuality : null,
                         destination: destinationWeather
                           ? destinationWeather.airQuality
-                          : null,
-                      },
+                          : null
+                      }
                     },
-                    advice: weatherAdvice,
+                    advice: weatherAdvice
                   },
                   lastMentionedLocation: destination,
                   lastOrigin: origin,
-                  lastDestination: destination,
+                  lastDestination: destination
                 };
               }
             } catch (error) {
@@ -931,7 +933,7 @@ class LLMService {
             handled: true,
             thought: '无法获取地理位置信息',
             answer: '抱歉，无法获取您提供地址的位置信息，请检查地址是否正确。',
-            lastMentionedLocation: null,
+            lastMentionedLocation: null
           };
         }
       }
@@ -943,7 +945,7 @@ class LLMService {
       /(.+)附近推荐(.*)/,
       /(.+)周边推荐(.*)/,
       /(.+)附近的(.*)/,
-      /(.+)周边的(.*)/,
+      /(.+)周边的(.*)/
     ];
 
     for (const pattern of poiPatterns) {
@@ -967,7 +969,7 @@ class LLMService {
             '美食',
             '好吃的',
             '吃饭的地方',
-            '餐馆',
+            '餐馆'
           ];
           for (const type of poiTypes) {
             if (cleanInput.includes(type)) {
@@ -981,7 +983,7 @@ class LLMService {
           美食: '餐厅',
           好吃的: '餐厅',
           吃饭的地方: '餐厅',
-          餐馆: '餐厅',
+          餐馆: '餐厅'
         };
         if (synonymMap[keywords]) {
           keywords = synonymMap[keywords];
@@ -1018,7 +1020,7 @@ class LLMService {
                 handled: true,
                 thought: 'POI搜索完成',
                 answer: answer,
-                lastMentionedLocation: center,
+                lastMentionedLocation: center
               };
             }
           } catch (error) {
@@ -1030,7 +1032,7 @@ class LLMService {
           handled: true,
           thought: '无法获取地理位置信息',
           answer: '抱歉，无法获取您提供地址的位置信息，请检查地址是否正确。',
-          lastMentionedLocation: null,
+          lastMentionedLocation: null
         };
       }
     }
@@ -1043,7 +1045,7 @@ class LLMService {
       /(.+)地址/,
       /(.+)在哪里啊/,
       /(.+)在哪个位置/,
-      /(.+)在什么位置/,
+      /(.+)在什么位置/
     ];
 
     for (const pattern of locationQueryPatterns) {
@@ -1059,7 +1061,7 @@ class LLMService {
                 handled: true,
                 thought: '地点查询完成',
                 answer: `${location}的位置已找到，坐标：(${geo.longitude}, ${geo.latitude})`,
-                lastMentionedLocation: location,
+                lastMentionedLocation: location
               };
             }
           } catch (error) {
@@ -1071,7 +1073,7 @@ class LLMService {
           handled: true,
           thought: '无法获取地理位置信息',
           answer: '抱歉，无法获取该地点的位置信息，请检查地点名称是否正确。',
-          lastMentionedLocation: null,
+          lastMentionedLocation: null
         };
       }
     }
@@ -1080,7 +1082,7 @@ class LLMService {
       handled: false,
       thought: '无法识别意图',
       answer: null,
-      lastMentionedLocation: null,
+      lastMentionedLocation: null
     };
   }
 

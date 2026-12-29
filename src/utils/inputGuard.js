@@ -1,6 +1,3 @@
-
-
-
 const MAX_PROMPT_TEXT_LENGTH = 500;
 const MAX_PARAM_LENGTH = 100;
 const VALID_SKILLS = [
@@ -12,10 +9,12 @@ const VALID_SKILLS = [
   'ShowMoreSkill'
 ];
 
+// eslint-disable-next-line no-control-regex -- 有意清洗输入中的控制字符
 const CONTROL_CHARS = new RegExp('[\\u0000-\\u001F\\u007F]', 'g');
 const CODE_FENCE = /```/g;
 const SPECIAL_TOKENS = /<\|[^|]{0,64}\|>/g;
-const ROLE_TAGS = /<\s*\/?\s*(user_input|user|system|assistant|im_start|im_end)\s*>/gi;
+const ROLE_TAGS =
+  /<\s*\/?\s*(user_input|user|system|assistant|im_start|im_end)\s*>/gi;
 const MAX_STRIP_ROUNDS = 5;
 const UNSAFE_KEYS = new Set(['__proto__', 'constructor', 'prototype']);
 
@@ -31,13 +30,9 @@ function stripRoleTags(text) {
   return current;
 }
 
-
-
 function sanitizeUserInput(input, maxLength = MAX_PROMPT_TEXT_LENGTH) {
   let text = input === undefined || input === null ? '' : String(input);
-  text = text
-    .replace(CONTROL_CHARS, ' ')
-    .replace(CODE_FENCE, '"""');
+  text = text.replace(CONTROL_CHARS, ' ').replace(CODE_FENCE, '"""');
   text = stripRoleTags(text);
   if (text.length > maxLength) {
     text = text.slice(0, maxLength);
@@ -45,13 +40,9 @@ function sanitizeUserInput(input, maxLength = MAX_PROMPT_TEXT_LENGTH) {
   return text.trim();
 }
 
-
-
 function wrapUserInput(input) {
   return `<user_input>\n${sanitizeUserInput(input)}\n</user_input>`;
 }
-
-
 
 function isValidInstruction(instruction) {
   if (
@@ -80,8 +71,6 @@ function isValidInstruction(instruction) {
   }
   return true;
 }
-
-
 
 function sanitizeInstructionParams(params) {
   const collected = Object.create(null);

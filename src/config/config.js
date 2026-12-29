@@ -11,7 +11,8 @@ const SILICON_FLOW_API_KEY = env.SILICON_FLOW_API_KEY;
 
 const API_BASE_URL = 'https://restapi.amap.com/v3';
 const WEATHER_BASE_URL = 'https://kw36x96wg9.re.qweatherapi.com';
-const LLM_BASE_URL = 'https://api.siliconflow.cn/v1';
+const LLM_BASE_URL =
+  process.env.LLM_BASE_URL || 'https://api.siliconflow.cn/v1';
 
 const CITY_CENTERS = {
   北京: { longitude: 116.4074, latitude: 39.9042, adcode: '110000' },
@@ -23,7 +24,7 @@ const CITY_CENTERS = {
   武汉: { longitude: 114.3055, latitude: 30.5928, adcode: '420100' },
   成都: { longitude: 104.0668, latitude: 30.5728, adcode: '510100' },
   重庆: { longitude: 106.5516, latitude: 29.563, adcode: '500000' },
-  西安: { longitude: 108.9402, latitude: 34.3416, adcode: '610100' },
+  西安: { longitude: 108.9402, latitude: 34.3416, adcode: '610100' }
 };
 
 const CITY_DISTANCES = {
@@ -36,50 +37,50 @@ const CITY_DISTANCES = {
   '上海-深圳': 1400,
   '上海-杭州': 170,
   '北京-深圳': 2100,
-  '北京-杭州': 1200,
+  '北京-杭州': 1200
 };
 
 const TRANSPORT_HUBS = {
   北京: {
     railway: '北京南站',
-    airport: (address) => (address?.includes('大兴') ? '大兴机场' : '首都机场'),
+    airport: address => (address?.includes('大兴') ? '大兴机场' : '首都机场')
   },
   上海: {
     railway: '上海虹桥站',
-    airport: (address) => (address?.includes('浦东') ? '浦东机场' : '虹桥机场'),
+    airport: address => (address?.includes('浦东') ? '浦东机场' : '虹桥机场')
   },
   广州: {
     railway: '广州南站',
-    airport: (address) => (address?.includes('白云') ? '白云机场' : '白云机场'),
+    airport: address => (address?.includes('白云') ? '白云机场' : '白云机场')
   },
   深圳: {
     railway: '深圳北站',
-    airport: (address) => (address?.includes('宝安') ? '宝安机场' : '宝安机场'),
+    airport: address => (address?.includes('宝安') ? '宝安机场' : '宝安机场')
   },
   杭州: {
     railway: '杭州东站',
-    airport: (address) => (address?.includes('萧山') ? '萧山机场' : '萧山机场'),
+    airport: address => (address?.includes('萧山') ? '萧山机场' : '萧山机场')
   },
   成都: {
     railway: '成都东站',
-    airport: (address) => (address?.includes('双流') ? '双流机场' : '双流机场'),
+    airport: address => (address?.includes('双流') ? '双流机场' : '双流机场')
   },
   武汉: {
     railway: '武汉站',
-    airport: (address) => (address?.includes('天河') ? '天河机场' : '天河机场'),
+    airport: address => (address?.includes('天河') ? '天河机场' : '天河机场')
   },
   西安: {
     railway: '西安北站',
-    airport: (address) => (address?.includes('咸阳') ? '咸阳机场' : '咸阳机场'),
+    airport: address => (address?.includes('咸阳') ? '咸阳机场' : '咸阳机场')
   },
   重庆: {
     railway: '重庆北站',
-    airport: (address) => (address?.includes('江北') ? '江北机场' : '江北机场'),
+    airport: address => (address?.includes('江北') ? '江北机场' : '江北机场')
   },
   南京: {
     railway: '南京南站',
-    airport: (address) => (address?.includes('禄口') ? '禄口机场' : '禄口机场'),
-  },
+    airport: address => (address?.includes('禄口') ? '禄口机场' : '禄口机场')
+  }
 };
 
 const COMMON_CITIES = [
@@ -101,7 +102,7 @@ const COMMON_CITIES = [
   '青岛',
   '宁波',
   '东莞',
-  '佛山',
+  '佛山'
 ];
 
 const EXCLUDED_STREET_NAMES = [
@@ -124,7 +125,7 @@ const EXCLUDED_STREET_NAMES = [
   '青岛路',
   '宁波路',
   '东莞路',
-  '佛山路',
+  '佛山路'
 ];
 
 const DISTRICT_TO_CITY = {
@@ -147,7 +148,7 @@ const DISTRICT_TO_CITY = {
   440308: '440300',
   440309: '440300',
   440310: '440300',
-  440311: '440300',
+  440311: '440300'
 };
 
 const PROVINCES = [
@@ -182,26 +183,26 @@ const PROVINCES = [
   '海南',
   '香港',
   '澳门',
-  '台湾',
+  '台湾'
 ];
 
 const SCORE_WEIGHTS = {
   TIME: 0.4,
   COST: 0.3,
-  DISTANCE: 0.3,
+  DISTANCE: 0.3
 };
 
 const DISTANCE_THRESHOLDS = {
   WALKING_MAX: 10,
   BICYCLING_MAX: 50,
-  HIGH_SPEED_TRAIN_MIN: 500,
+  HIGH_SPEED_TRAIN_MIN: 500
 };
 
 const ROUTE_FILTER_THRESHOLDS = {
   WALKING_MAX_KM: 5,
   WALKING_WARN_KM: 3,
   BICYCLING_MAX_KM: 8,
-  TRANSIT_MAX_KM: 50,
+  TRANSIT_MAX_KM: 50
 };
 
 const LLM_MODEL = process.env.LLM_MODEL || 'deepseek-ai/DeepSeek-V3.2';
@@ -418,19 +419,19 @@ const ADCODE_TO_CITY_MAP = {
   441800: '清远',
   445100: '潮州',
   445200: '揭阳',
-  445300: '云浮',
+  445300: '云浮'
 };
 
 const IP_LOCATION_FALLBACK = {
   DEFAULT_CITY: '广州',
   DEFAULT_PROVINCE: '广东',
-  DEFAULT_COUNTRY: '中国',
+  DEFAULT_COUNTRY: '中国'
 };
 
 const IP_LOCATION_MOCK = {
   '127.0.0.1': { city: '广州', province: '广东', country: '中国' },
   '192.168.1.1': { city: '北京', province: '北京', country: '中国' },
-  '10.0.0.1': { city: '上海', province: '上海', country: '中国' },
+  '10.0.0.1': { city: '上海', province: '上海', country: '中国' }
 };
 
 const RANDOM_CITIES = [
@@ -441,7 +442,7 @@ const RANDOM_CITIES = [
   '杭州',
   '成都',
   '武汉',
-  '西安',
+  '西安'
 ];
 
 function getMapApiKey() {
@@ -496,7 +497,7 @@ function getDefaultIpLocation(ip) {
   return {
     city: getRandomCity(),
     province: IP_LOCATION_FALLBACK.DEFAULT_PROVINCE,
-    country: IP_LOCATION_FALLBACK.DEFAULT_COUNTRY,
+    country: IP_LOCATION_FALLBACK.DEFAULT_COUNTRY
   };
 }
 
@@ -513,10 +514,10 @@ const POI_CONFIG = {
     咖啡馆: 500,
     停车场: 800,
     便利店: 300,
-    银行: 300,
+    银行: 300
   },
 
-  EXPAND_RADIUS_ON_EMPTY: 1500,
+  EXPAND_RADIUS_ON_EMPTY: 1500
 };
 
 function getPoiRadius(keywords) {
@@ -586,5 +587,5 @@ module.exports = {
   getPoiRadius,
   getPoiMaxResults,
   getPoiCacheTTL,
-  getSiliconFlowApiKey,
+  getSiliconFlowApiKey
 };

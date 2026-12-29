@@ -1,6 +1,3 @@
-
-
-
 const RouteSkill = require('../../src/skills/RouteSkill');
 
 function createMockSession(overrides = {}) {
@@ -27,22 +24,28 @@ describe('RouteSkill', () => {
 
   beforeEach(() => {
     jest.clearAllMocks();
-    
+
     mockMcp = {
       geocode: jest.fn(),
       getDirections: jest.fn()
     };
-    
+
     mockWeather = {
       getWeatherByCityName: jest.fn()
     };
-    
+
     routeSkill = new RouteSkill(mockMcp, mockWeather);
   });
 
   describe('isCorrectingInput', () => {
     it('should return true for correcting patterns', () => {
-      const correctingInputs = ['不是北京', '不对，应该是上海', '换个地方', '改一下', '应该从广州出发'];
+      const correctingInputs = [
+        '不是北京',
+        '不对，应该是上海',
+        '换个地方',
+        '改一下',
+        '应该从广州出发'
+      ];
       correctingInputs.forEach(input => {
         expect(routeSkill.isCorrectingInput(input)).toBe(true);
       });
@@ -129,44 +132,68 @@ describe('RouteSkill', () => {
 
   describe('generateNaturalRouteAdvice', () => {
     it('should generate advice for driving', () => {
-      const directions = [{
-        type: '驾车',
-        duration: '6小时',
-        cost: '¥300'
-      }];
-      const result = routeSkill.generateNaturalRouteAdvice(directions, '上海', '北京');
+      const directions = [
+        {
+          type: '驾车',
+          duration: '6小时',
+          cost: '¥300'
+        }
+      ];
+      const result = routeSkill.generateNaturalRouteAdvice(
+        directions,
+        '上海',
+        '北京'
+      );
       expect(result).toContain('推荐您驾车出行');
       expect(result).toContain('过路费约¥300');
     });
 
     it('should generate advice for public transport', () => {
-      const directions = [{
-        type: '公共交通',
-        duration: '8小时',
-        cost: '¥200',
-        transfers: ['地铁1号线', '高铁', '地铁2号线']
-      }];
-      const result = routeSkill.generateNaturalRouteAdvice(directions, '上海', '北京');
+      const directions = [
+        {
+          type: '公共交通',
+          duration: '8小时',
+          cost: '¥200',
+          transfers: ['地铁1号线', '高铁', '地铁2号线']
+        }
+      ];
+      const result = routeSkill.generateNaturalRouteAdvice(
+        directions,
+        '上海',
+        '北京'
+      );
       expect(result).toContain('推荐公共交通');
       expect(result).toContain('费用仅¥200');
       expect(result).toContain('需要换乘2次');
     });
 
     it('should generate advice for cycling', () => {
-      const directions = [{
-        type: '骑行',
-        duration: '2小时'
-      }];
-      const result = routeSkill.generateNaturalRouteAdvice(directions, '上海', '北京');
+      const directions = [
+        {
+          type: '骑行',
+          duration: '2小时'
+        }
+      ];
+      const result = routeSkill.generateNaturalRouteAdvice(
+        directions,
+        '上海',
+        '北京'
+      );
       expect(result).toContain('骑行是个不错的选择');
     });
 
     it('should generate advice for walking', () => {
-      const directions = [{
-        type: '步行',
-        duration: '30分钟'
-      }];
-      const result = routeSkill.generateNaturalRouteAdvice(directions, '上海', '北京');
+      const directions = [
+        {
+          type: '步行',
+          duration: '30分钟'
+        }
+      ];
+      const result = routeSkill.generateNaturalRouteAdvice(
+        directions,
+        '上海',
+        '北京'
+      );
       expect(result).toContain('距离较短，步行是最好的选择');
     });
 
@@ -187,22 +214,26 @@ describe('RouteSkill', () => {
     it('should return error for geocoding failure', async () => {
       const params = { origin: '上海', destination: '北京' };
       const session = {};
-      
+
       mockMcp.geocode.mockResolvedValue(null);
-      
+
       const result = await routeSkill.handlePlanRoute(params, session);
-      expect(result.answer).toBe('抱歉，无法获取起点或终点的位置信息，请检查地址是否正确。');
+      expect(result.answer).toBe(
+        '抱歉，无法获取起点或终点的位置信息，请检查地址是否正确。'
+      );
     });
 
     it('should return error for route planning failure', async () => {
       const params = { origin: '上海', destination: '北京' };
       const session = {};
-      
+
       mockMcp.geocode.mockResolvedValue({ longitude: 121.47, latitude: 31.23 });
       mockMcp.getDirections.mockResolvedValue([]);
-      
+
       const result = await routeSkill.handlePlanRoute(params, session);
-      expect(result.answer).toBe('抱歉，无法为您规划路线，请检查起点和终点是否正确。');
+      expect(result.answer).toBe(
+        '抱歉，无法为您规划路线，请检查起点和终点是否正确。'
+      );
     });
 
     it('should return route planning result', async () => {
@@ -212,16 +243,18 @@ describe('RouteSkill', () => {
         updateLastDestination: jest.fn(),
         addToLocationHistory: jest.fn()
       };
-      
+
       mockMcp.geocode.mockResolvedValue({ longitude: 121.47, latitude: 31.23 });
-      mockMcp.getDirections.mockResolvedValue([{
-        type: '驾车',
-        duration: '6小时',
-        cost: '¥300',
-        distance: '1300000',
-        recommendedReason: '最快'
-      }]);
-      
+      mockMcp.getDirections.mockResolvedValue([
+        {
+          type: '驾车',
+          duration: '6小时',
+          cost: '¥300',
+          distance: '1300000',
+          recommendedReason: '最快'
+        }
+      ]);
+
       const result = await routeSkill.handlePlanRoute(params, session);
       expect(result.thought).toBe('路线规划完成');
       expect(result.answer).toContain('从上海到北京的出行方案');
@@ -239,11 +272,16 @@ describe('RouteSkill', () => {
       const session = createMockSession({
         getLastDestination: jest.fn().mockReturnValue('广州')
       });
-      
-      routeSkill.handlePlanRoute = jest.fn().mockResolvedValue({ thought: '路线规划完成', answer: '路线结果' });
-      
+
+      routeSkill.handlePlanRoute = jest
+        .fn()
+        .mockResolvedValue({ thought: '路线规划完成', answer: '路线结果' });
+
       await routeSkill.execute(params, session);
-      expect(routeSkill.handlePlanRoute).toHaveBeenCalledWith({ origin: '广州', destination: '珠海', mode: undefined }, session);
+      expect(routeSkill.handlePlanRoute).toHaveBeenCalledWith(
+        { origin: '广州', destination: '珠海', mode: undefined },
+        session
+      );
     });
 
     it('should handle route planning command', async () => {
@@ -253,7 +291,7 @@ describe('RouteSkill', () => {
       const session = {
         clearPendingRouteInfo: jest.fn()
       };
-      
+
       const result = await routeSkill.execute(params, session);
       expect(result.answer).toBe('请问您从哪里出发？');
       expect(result.needs_user_input).toBe(true);
@@ -264,14 +302,18 @@ describe('RouteSkill', () => {
       const session = createMockSession({
         getPendingRouteInfo: jest.fn().mockReturnValue({ origin: '上海' })
       });
-      
-      routeSkill.handlePlanRoute = jest.fn().mockResolvedValue({ thought: '路线规划完成', answer: '路线结果' });
-      
+
+      routeSkill.handlePlanRoute = jest
+        .fn()
+        .mockResolvedValue({ thought: '路线规划完成', answer: '路线结果' });
+
       const result = await routeSkill.execute(params, session);
       expect(result.needs_user_input).toBe(true);
       expect(result.answer).toBe('请问从上海去哪里？');
       expect(routeSkill.handlePlanRoute).not.toHaveBeenCalled();
-      expect(session.setPendingRouteInfo).toHaveBeenCalledWith({ origin: '上海' });
+      expect(session.setPendingRouteInfo).toHaveBeenCalledWith({
+        origin: '上海'
+      });
     });
 
     it('should handle correcting input', async () => {
@@ -281,19 +323,26 @@ describe('RouteSkill', () => {
         destination: '广州'
       };
       const session = createMockSession();
-      
+
       routeSkill.isCorrectingInput = jest.fn().mockReturnValue(true);
-      routeSkill.parseCorrectedInput = jest.fn().mockReturnValue({ origin: '北京', destination: '广州' });
-      routeSkill.handlePlanRoute = jest.fn().mockResolvedValue({ thought: '路线规划完成', answer: '路线结果' });
-      
+      routeSkill.parseCorrectedInput = jest
+        .fn()
+        .mockReturnValue({ origin: '北京', destination: '广州' });
+      routeSkill.handlePlanRoute = jest
+        .fn()
+        .mockResolvedValue({ thought: '路线规划完成', answer: '路线结果' });
+
       await routeSkill.execute(params, session);
-      expect(routeSkill.handlePlanRoute).toHaveBeenCalledWith({ origin: '北京', destination: '广州', mode: undefined }, session);
+      expect(routeSkill.handlePlanRoute).toHaveBeenCalledWith(
+        { origin: '北京', destination: '广州', mode: undefined },
+        session
+      );
     });
 
     it('should ask for origin when missing', async () => {
       const params = {};
       const session = createMockSession();
-      
+
       const result = await routeSkill.execute(params, session);
       expect(result.answer).toBe('请问您从哪里出发？');
       expect(result.needs_user_input).toBe(true);
@@ -302,7 +351,7 @@ describe('RouteSkill', () => {
     it('should ask for destination when missing', async () => {
       const params = { origin: '上海' };
       const session = createMockSession();
-      
+
       const result = await routeSkill.execute(params, session);
       expect(result.answer).toBe('请问从上海去哪里？');
       expect(result.needs_user_input).toBe(true);

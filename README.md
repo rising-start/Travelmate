@@ -9,7 +9,7 @@
 <div align="center">
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg?style=flat-square)](https://opensource.org/licenses/MIT)
-[![Node.js](https://img.shields.io/badge/Node.js-%3E%3D16.0.0-green.svg?style=flat-square&logo=node.js)](https://nodejs.org/)
+[![Node.js](https://img.shields.io/badge/Node.js-%3E%3D18.0.0-green.svg?style=flat-square&logo=node.js)](https://nodejs.org/)
 [![CI/CD](https://img.shields.io/badge/CI-GitHub%20Actions-blue.svg?style=flat-square&logo=githubactions)](.github/workflows/ci-cd.yml)
 [![Docker](https://img.shields.io/badge/Docker-ready-2496ED.svg?style=flat-square&logo=docker)](docker-compose.yml)
 [![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg?style=flat-square)](https://github.com/your-username/travel-assistant/pulls)
@@ -62,7 +62,7 @@
 
 ### 1. 环境要求
 
-- **Node.js** >= 16.0.0
+- **Node.js** >= 18.0.0
 - **npm** >= 7.0.0
 
 ### 2. 克隆与安装
@@ -121,11 +121,15 @@ LOG_LEVEL=info
 # 命令行示例：依次演示路线规划、天气查询、周边搜索
 npm run dev
 
-# 启动 HTTP 服务
+# 安装前端依赖并构建 Vue 3 页面
+npm install --prefix web
+npm run build
+
+# 启动 HTTP 服务（同时托管 web/dist）
 npm start
 ```
 
-服务启动后访问 <http://localhost:3001> 即可使用内置 Web 界面。
+开发前端热更新可运行 `npm run dev:web`（`:5173`，`/api` 自动代理到 `:3001`）。服务启动后访问 <http://localhost:3001> 即可使用内置 Web 界面。
 
 ### 5. 以模块方式调用
 
@@ -186,9 +190,11 @@ travel-assistant/
 │   └── utils/            # 日志、调试、输入防护、会话 Token
 ├── test/                 # Jest 测试（core / skills / services / session / utils）
 ├── docs/                 # 项目文档
+├── web/                  # Vue 3 + Vite 前端工程（构建产物 web/dist 由后端托管）
+│   ├── index.html        # Vite 入口
+│   ├── public/404.html   # 404 页面
+│   └── src/              # components / stores / api / assets
 ├── .github/workflows/    # GitHub Actions CI/CD
-├── index.html            # Web 交互页面
-├── 404.html              # 404 页面
 ├── docker-compose.yml    # 应用 + Redis + Milvus
 ├── docker-compose-milvus.yml
 ├── Dockerfile
@@ -279,6 +285,7 @@ docker compose down -v
 
 ```bash
 npm test          # 运行 Jest 测试
+npm run test:web  # 运行前端 Vitest 测试
 npm run lint      # ESLint 检查
 npm run lint:fix  # 自动修复 ESLint 问题
 npm run format    # Prettier 格式化
@@ -293,6 +300,7 @@ npm run format    # Prettier 格式化
 | 分类 | 选型 |
 | :--- | :--- |
 | 运行时 | Node.js（原生 `http` 模块） |
+| 前端 | Vue 3（Composition API + SFC）、Vite、Pinia、Vitest |
 | 外部能力 | 高德地图 API、和风天气 API |
 | AI | LLM 意图理解、`@xenova/transformers` 本地 Embedding |
 | 存储 | Redis（会话）、Milvus / Vectra（向量检索） |

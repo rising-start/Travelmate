@@ -1,11 +1,8 @@
-
-
-
 const DialogManager = require('../../src/session/dialogManager');
 const {
   ConversationSession,
   INTENT_TYPES,
-  DIALOG_STATES,
+  DIALOG_STATES
 } = require('../../src/session/conversationSession');
 
 describe('DialogManager', () => {
@@ -31,7 +28,7 @@ describe('DialogManager', () => {
     const session = new ConversationSession('dialog-test');
     const next = DialogManager.determineNextState(session, {
       intent: INTENT_TYPES.NEW_JOURNEY,
-      missingInfo: ['origin'],
+      missingInfo: ['origin']
     });
 
     expect(next).toBe(DIALOG_STATES.COLLECTING_ORIGIN);
@@ -43,12 +40,12 @@ describe('DialogManager', () => {
       intent: INTENT_TYPES.QUERY,
       missingInfo: [],
       poi_search: { enabled: true },
-      origin: '广州',
+      origin: '广州'
     });
     const withoutCenter = DialogManager.determineNextState(session, {
       intent: INTENT_TYPES.QUERY,
       missingInfo: [],
-      poi_search: { enabled: true },
+      poi_search: { enabled: true }
     });
 
     expect(withCenter).toBe(DIALOG_STATES.RECOMMENDING);

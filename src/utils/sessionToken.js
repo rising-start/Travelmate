@@ -1,6 +1,3 @@
-
-
-
 const crypto = require('crypto');
 
 const SESSION_SECRET = process.env.SESSION_SECRET;
@@ -19,14 +16,10 @@ function sign(id) {
   return crypto.createHmac('sha256', secret).update(id).digest('base64url');
 }
 
-
-
 function issueSessionId() {
   const id = crypto.randomUUID().replace(/-/g, '');
   return `${id}.${sign(id)}`;
 }
-
-
 
 function verifySessionId(raw) {
   if (typeof raw !== 'string' || raw.length > MAX_TOKEN_LENGTH) {
@@ -50,8 +43,6 @@ function verifySessionId(raw) {
   }
   return id;
 }
-
-
 
 function resolveSessionId(raw) {
   const verified = verifySessionId(raw);

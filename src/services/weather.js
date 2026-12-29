@@ -5,7 +5,7 @@ const {
   WEATHER_BASE_URL,
   COMMON_CITIES,
   EXCLUDED_STREET_NAMES,
-  ADCODE_TO_CITY_MAP,
+  ADCODE_TO_CITY_MAP
 } = require('../config/config');
 
 const REQUEST_TIMEOUT = 10000;
@@ -17,11 +17,11 @@ class Weather {
   }
 
   async requestQWeather(path, extraQuery, checkFn) {
-    return new Promise((resolve) => {
+    return new Promise(resolve => {
       const sep = extraQuery ? '&' : '';
       const url = `${this.baseUrl}${path}?key=${this.apiKey}${sep}${extraQuery || ''}`;
 
-      const req = https.get(url, (res) => {
+      const req = https.get(url, res => {
         if (res.statusCode && res.statusCode >= 400) {
           console.error(`[Weather] HTTP ${res.statusCode}: ${path}`);
           resolve(null);
@@ -30,14 +30,16 @@ class Weather {
 
         const chunks = [];
 
-        res.on('data', (chunk) => {
+        res.on('data', chunk => {
           chunks.push(chunk);
         });
 
         res.on('end', () => {
           try {
             const buffer = Buffer.concat(chunks);
-            const encoding = (res.headers['content-encoding'] || '').toLowerCase();
+            const encoding = (
+              res.headers['content-encoding'] || ''
+            ).toLowerCase();
             let dataStr;
 
             if (encoding === 'gzip') {
@@ -65,7 +67,7 @@ class Weather {
         resolve(null);
       });
 
-      req.on('error', (err) => {
+      req.on('error', err => {
         console.error(`[Weather] 请求失败 (${path}):`, err.message);
         resolve(null);
       });
@@ -76,7 +78,7 @@ class Weather {
     for (const city of COMMON_CITIES) {
       if (address.includes(city)) {
         const isStreetName = EXCLUDED_STREET_NAMES.some(
-          (street) => street.includes(city) && address.includes(street)
+          street => street.includes(city) && address.includes(street)
         );
         if (!isStreetName) {
           return city;
@@ -108,7 +110,7 @@ class Weather {
         weather,
         airQuality: null,
         warnings: warnings || [],
-        sunriseSunset: null,
+        sunriseSunset: null
       };
     } catch (error) {
       console.error('[Weather] getWeatherByCityName 异常:', error.message);
@@ -134,7 +136,7 @@ class Weather {
     return this.requestQWeather(
       '/geo/v2/city/lookup',
       `location=${encodedCityName}`,
-      (result) => {
+      result => {
         if (
           result.code === '200' &&
           result.location &&
@@ -151,7 +153,7 @@ class Weather {
     return this.requestQWeather(
       '/v7/weather/now',
       `location=${cityId}`,
-      (result) => {
+      result => {
         if (result.code === '200' && result.now) {
           return result.now;
         }
@@ -161,23 +163,19 @@ class Weather {
   }
 
   async getAirQuality(cityId) {
-    return this.requestQWeather(
-      '/v7/air/now',
-      `location=${cityId}`,
-      (result) => {
-        if (result.code === '200' && result.now) {
-          return result.now;
-        }
-        return null;
+    return this.requestQWeather('/v7/air/now', `location=${cityId}`, result => {
+      if (result.code === '200' && result.now) {
+        return result.now;
       }
-    );
+      return null;
+    });
   }
 
   async getWarnings(cityId) {
     return this.requestQWeather(
       '/v7/warning/now',
       `location=${cityId}`,
-      (result) => {
+      result => {
         if (result.code === '200' && result.warning) {
           return result.warning;
         }
@@ -196,7 +194,7 @@ class Weather {
     return this.requestQWeather(
       '/v7/astronomy/sun',
       `location=${cityId}&date=${localDate}`,
-      (result) => {
+      result => {
         if (result.code === '200' && result.sun) {
           return result.sun;
         }
@@ -216,7 +214,7 @@ class Weather {
       return advice;
     }
 
-    const temp = parseInt(weather.temp);
+    const temp = parseInt(weather.temp, 10);
     if (temp < 10) {
       advice.push('天气较冷，建议穿厚外套');
     } else if (temp < 18) {
@@ -240,7 +238,7 @@ class Weather {
       advice.push('天气晴朗，建议戴墨镜');
     }
 
-    const windScale = parseInt(weather.windScale);
+    const windScale = parseInt(weather.windScale, 10);
     if (windScale >= 6) {
       advice.push('风力较大，注意安全');
     }
@@ -254,10 +252,10 @@ class Weather {
     }
 
     const w = weather.weather;
-    const temp = parseInt(w.temp);
+    const temp = parseInt(w.temp, 10);
     const text = w.text || '';
     const humidity = w.humidity || 0;
-    const windScale = parseInt(w.windScale) || 0;
+    const windScale = parseInt(w.windScale, 10) || 0;
     const windDir = w.windDir || '';
 
     const suggestions = [];

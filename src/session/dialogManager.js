@@ -2,12 +2,9 @@ const { DIALOG_STATES, INTENT_TYPES } = require('./conversationSession');
 const {
   getMultiTurnIntentPrompt,
   getScoreWeights,
-  getRouteFilterThresholds,
+  getRouteFilterThresholds
 } = require('../config/config');
-const {
-  sanitizeUserInput,
-  wrapUserInput,
-} = require('../utils/inputGuard');
+const { sanitizeUserInput, wrapUserInput } = require('../utils/inputGuard');
 
 function formatHistoryForLLM(session) {
   const history = session.dialogHistory.slice(-3);
@@ -306,5 +303,5 @@ function determineNextState(session, intentResult) {
 
 module.exports = {
   buildContextAwarePrompt,
-  determineNextState,
+  determineNextState
 };

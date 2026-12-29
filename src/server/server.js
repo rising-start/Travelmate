@@ -7,7 +7,7 @@ const { getMapApiKey, getDefaultIpLocation } = require('../config/config');
 const {
   issueSessionId,
   resolveSessionId,
-  verifySessionId,
+  verifySessionId
 } = require('../utils/sessionToken');
 const { sanitizeUserInput } = require('../utils/inputGuard');
 
@@ -21,9 +21,7 @@ const rateBuckets = new Map();
 function clientIp(req) {
   const forwarded = TRUST_PROXY ? req.headers['x-forwarded-for'] : null;
   const raw = forwarded || req.connection.remoteAddress || 'unknown';
-  return String(raw)
-    .split(',')[0]
-    .trim();
+  return String(raw).split(',')[0].trim();
 }
 
 function pruneRateBuckets(now) {
@@ -111,42 +109,49 @@ const multiTurnAssistant = new MultiTurnTravelAssistant();
 const server = http.createServer((req, res) => {
   if (req.url.startsWith('/api/') && isRateLimited(req)) {
     res.writeHead(429, { 'Content-Type': 'application/json' });
-    res.end(JSON.stringify({ success: false, error: '请求过于频繁，请稍后再试' }));
+    res.end(
+      JSON.stringify({ success: false, error: '请求过于频繁，请稍后再试' })
+    );
     return;
   }
 
   if (req.url === '/api/ip-location') {
-    const clientIp = req.headers['x-forwarded-for'] || req.connection.remoteAddress;
+    const clientIp =
+      req.headers['x-forwarded-for'] || req.connection.remoteAddress;
     debug.log('客户端IP:', clientIp);
-    
+
     const location = IpLocationService.getLocationByIp(clientIp);
-    
+
     res.writeHead(200, { 'Content-Type': 'application/json' });
-    res.end(JSON.stringify({
-      success: true,
-      data: location
-    }));
+    res.end(
+      JSON.stringify({
+        success: true,
+        data: location
+      })
+    );
     return;
   }
-  
+
   if (req.url === '/api/plan-route' && req.method === 'POST') {
     readJsonBody(req, res, async body => {
       try {
         const { origin, destination } = JSON.parse(body);
         debug.log('路线规划请求:', origin, '→', destination);
-        
+
         const assistant = new TravelAssistant();
         const result = await assistant.planRoute(origin, destination);
-        
+
         res.writeHead(200, { 'Content-Type': 'application/json' });
         res.end(JSON.stringify(result));
       } catch (error) {
         logger.error('路线规划错误:', error);
         res.writeHead(500, { 'Content-Type': 'application/json' });
-        res.end(JSON.stringify({
-          success: false,
-          error: error.message
-        }));
+        res.end(
+          JSON.stringify({
+            success: false,
+            error: error.message
+          })
+        );
       }
     });
     return;
@@ -157,25 +162,30 @@ const server = http.createServer((req, res) => {
       try {
         const { input } = JSON.parse(body);
         debug.log('意图识别请求:', input);
-        
+
         const assistant = new TravelAssistant();
         const result = await assistant.processUserInput(input);
-        
+
         res.writeHead(200, { 'Content-Type': 'application/json' });
         res.end(JSON.stringify(result));
       } catch (error) {
         logger.error('意图识别错误:', error);
         res.writeHead(500, { 'Content-Type': 'application/json' });
-        res.end(JSON.stringify({
-          success: false,
-          error: error.message
-        }));
+        res.end(
+          JSON.stringify({
+            success: false,
+            error: error.message
+          })
+        );
       }
     });
     return;
   }
-  
-  if (req.url === '/api/session' && (req.method === 'POST' || req.method === 'GET')) {
+
+  if (
+    req.url === '/api/session' &&
+    (req.method === 'POST' || req.method === 'GET')
+  ) {
     res.writeHead(200, { 'Content-Type': 'application/json' });
     res.end(JSON.stringify({ success: true, sessionId: issueSessionId() }));
     return;
@@ -192,9 +202,10 @@ const server = http.createServer((req, res) => {
           return;
         }
         debug.log('更新位置请求:', location, 'lat:', lat, 'lng:', lng);
-        
+
         if (multiTurnAssistant.sessionManager) {
-          const session = await multiTurnAssistant.sessionManager.getSession(internalId);
+          const session =
+            await multiTurnAssistant.sessionManager.getSession(internalId);
           if (session) {
             session.currentLocation = location;
             if (lat && lng) {
@@ -203,65 +214,74 @@ const server = http.createServer((req, res) => {
               debug.log('坐标已更新:', lat, lng);
             }
             debug.log('位置已更新:', location);
+            await multiTurnAssistant.sessionManager.saveSession(session);
           }
         }
-        
+
         res.writeHead(200, { 'Content-Type': 'application/json' });
         res.end(JSON.stringify({ success: true }));
       } catch (error) {
         logger.error('更新位置错误:', error);
         res.writeHead(500, { 'Content-Type': 'application/json' });
-        res.end(JSON.stringify({
-          success: false,
-          error: error.message
-        }));
+        res.end(
+          JSON.stringify({
+            success: false,
+            error: error.message
+          })
+        );
       }
     });
     return;
   }
-  
+
   if (req.url === '/api/reverse-geocode' && req.method === 'POST') {
     readJsonBody(req, res, async body => {
       try {
         const { latitude, longitude } = JSON.parse(body);
         debug.log('逆地理编码请求:', latitude, longitude);
-        
+
         const apiKey = getMapApiKey();
-        
+
         const regeoUrl = `https://restapi.amap.com/v3/geocode/regeo?location=${longitude},${latitude}&key=${apiKey}&output=JSON`;
         const regeoResponse = await fetch(regeoUrl);
         const regeoData = await regeoResponse.json();
-        
+
         if (regeoData.status === '1' && regeoData.regeocode) {
           const addressComponent = regeoData.regeocode.addressComponent;
           const areaName = `${addressComponent.city}${addressComponent.district}${addressComponent.township || ''}`;
           const locationName = areaName || '当前位置';
           debug.log('逆地理编码成功，区域地址:', locationName);
-          
+
           res.writeHead(200, { 'Content-Type': 'application/json' });
-          res.end(JSON.stringify({ 
-            success: true, 
-            location: locationName 
-          }));
+          res.end(
+            JSON.stringify({
+              success: true,
+              location: locationName
+            })
+          );
         } else {
           res.writeHead(200, { 'Content-Type': 'application/json' });
-          res.end(JSON.stringify({ 
-            success: true, 
-            location: `${latitude.toFixed(4)}, ${longitude.toFixed(4)}` 
-          }));
+          res.end(
+            JSON.stringify({
+              success: true,
+              location: `${latitude.toFixed(4)}, ${longitude.toFixed(4)}`
+            })
+          );
         }
       } catch (error) {
         logger.error('逆地理编码错误:', error);
         res.writeHead(500, { 'Content-Type': 'application/json' });
-        res.end(JSON.stringify({
-          success: false,
-          error: error.message
-        }));
+        res.end(
+          JSON.stringify({
+            success: false,
+            error: error.message
+          })
+        );
       }
     });
     return;
   }
-  
+
   if (req.url === '/api/chat' && req.method === 'POST') {
     readJsonBody(req, res, async body => {
       try {
@@ -271,24 +291,29 @@ const server = http.createServer((req, res) => {
           logger.warn('[安全] 收到无效会话ID，已为该请求分配新会话');
         }
         debug.log('聊天请求:', sanitizeUserInput(message, 100));
-        
-        const result = await multiTurnAssistant.processUserInput(message, internalId);
-        
+
+        const result = await multiTurnAssistant.processUserInput(
+          message,
+          internalId
+        );
+
         res.writeHead(200, { 'Content-Type': 'application/json' });
         res.end(JSON.stringify({ ...result, sessionId: token }));
       } catch (error) {
         logger.error('聊天处理错误:', error);
         res.writeHead(500, { 'Content-Type': 'application/json' });
-        res.end(JSON.stringify({
-          success: false,
-          error: error.message
-        }));
+        res.end(
+          JSON.stringify({
+            success: false,
+            error: error.message
+          })
+        );
       }
     });
     return;
   }
-  
-  const staticRoot = path.resolve(__dirname, '..', '..');
+
+  const staticRoot = path.resolve(__dirname, '..', '..', 'web', 'dist');
   let requestedPath = req.url.split('?')[0];
   try {
     requestedPath = decodeURIComponent(requestedPath);
@@ -317,9 +342,13 @@ const server = http.createServer((req, res) => {
     isHidden || blockedDirs.includes(firstSegment) || firstSegment === '';
 
   if (!isInsideRoot || isBlocked) {
-    filePath = path.join(staticRoot, '404.html');
+    res.writeHead(404, { 'Content-Type': 'text/html' });
+    fs.readFile(path.join(staticRoot, '404.html'), (readErr, content) => {
+      res.end(content || '<h1>404 - 页面未找到</h1>', 'utf-8');
+    });
+    return;
   }
-  
+
   const extname = String(path.extname(filePath)).toLowerCase();
   const mimeTypes = {
     '.html': 'text/html',
@@ -338,20 +367,19 @@ const server = http.createServer((req, res) => {
     '.otf': 'application/font-otf',
     '.wasm': 'application/wasm'
   };
-  
+
   const contentType = mimeTypes[extname] || 'application/octet-stream';
-  
+
   fs.readFile(filePath, (error, content) => {
     if (error) {
-      if (error.code == 'ENOENT') {
-        fs.readFile(path.join(staticRoot, '404.html'), (error, content) => {
-          res.writeHead(404, { 'Content-Type': 'text/html' });
-          res.end(content, 'utf-8');
-        });
+      if (error.code === 'ENOENT') {
+        res.writeHead(404, { 'Content-Type': 'text/html' });
+        res.end('<h1>404 - 页面未找到</h1>', 'utf-8');
       } else {
         res.writeHead(500);
-        res.end('Sorry, check with the site admin for error: ' + error.code + ' ..\n');
-        res.end();
+        res.end(
+          'Sorry, check with the site admin for error: ' + error.code + ' ..\n'
+        );
       }
     } else {
       res.writeHead(200, { 'Content-Type': contentType });
@@ -363,7 +391,9 @@ const server = http.createServer((req, res) => {
 const env = require('../config/env');
 const PORT = process.env.PORT || 3001;
 server.listen(PORT, '0.0.0.0', () => {
-  logger.info(`服务器运行在 http://0.0.0.0:${PORT} 日志级别=${logger.currentLevel()}`);
+  logger.info(
+    `服务器运行在 http://0.0.0.0:${PORT} 日志级别=${logger.currentLevel()}`
+  );
 });
 
 let shuttingDown = false;

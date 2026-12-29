@@ -1,21 +1,16 @@
-
-
-
 class RouteSkill {
   constructor(mcp, weather) {
     this.mcp = mcp;
     this.weather = weather;
   }
 
-  
-
   isCorrectingInput(message) {
-    if (!message) return false;
+    if (!message) {
+      return false;
+    }
     const correctingPatterns = [/不是/i, /不对/i, /换/i, /改/i, /应该/i];
-    return correctingPatterns.some((pattern) => pattern.test(message));
+    return correctingPatterns.some(pattern => pattern.test(message));
   }
-
-  
 
   parseCorrectedInput(message) {
     const result = { origin: null, destination: null };
@@ -29,8 +24,6 @@ class RouteSkill {
 
     return result;
   }
-
-  
 
   parseOriginAndDestination(message) {
     const result = { origin: null, destination: null };
@@ -57,14 +50,10 @@ class RouteSkill {
     return result;
   }
 
-  
-
   formatDistance(distance) {
-    const num = parseInt(distance) || 0;
+    const num = parseInt(distance, 10) || 0;
     return num >= 1000 ? `${(num / 1000).toFixed(1)}公里` : `${num}米`;
   }
-
-  
 
   generateNaturalRouteAdvice(directions, origin, destination) {
     if (!directions || directions.length === 0) {
@@ -93,7 +82,7 @@ class RouteSkill {
 
       const walkingMatch = recommended.duration.match(/步行(\d+)米/);
       if (walkingMatch) {
-        const walkingDistance = parseInt(walkingMatch[1]);
+        const walkingDistance = parseInt(walkingMatch[1], 10);
         if (walkingDistance > 1000) {
           suggestions.push(
             `步行距离较长${walkingDistance}米，记得穿舒适的鞋子👟`
@@ -114,8 +103,8 @@ class RouteSkill {
       const secondDurationMatch = secondOption.duration.match(/(\d+)分钟/);
 
       if (firstDurationMatch && secondDurationMatch) {
-        const firstDuration = parseInt(firstDurationMatch[1]);
-        const secondDuration = parseInt(secondDurationMatch[1]);
+        const firstDuration = parseInt(firstDurationMatch[1], 10);
+        const secondDuration = parseInt(secondDurationMatch[1], 10);
         const diff = secondDuration - firstDuration;
 
         if (diff > 30 && recommended.type === '公共交通') {
@@ -129,8 +118,6 @@ class RouteSkill {
     return suggestions.join('，') + '。';
   }
 
-  
-
   async handlePlanRoute(params, session) {
     try {
       let { origin, destination } = params;
@@ -138,7 +125,7 @@ class RouteSkill {
       if (!origin || !destination) {
         return {
           thought: '缺少路线信息',
-          answer: '请问您从哪里出发，要去哪里？',
+          answer: '请问您从哪里出发，要去哪里？'
         };
       }
 
@@ -162,7 +149,7 @@ class RouteSkill {
       if (!geoOrigin || !geoDest) {
         return {
           thought: '地理编码失败',
-          answer: '抱歉，无法获取起点或终点的位置信息，请检查地址是否正确。',
+          answer: '抱歉，无法获取起点或终点的位置信息，请检查地址是否正确。'
         };
       }
 
@@ -174,7 +161,7 @@ class RouteSkill {
       if (!directions || directions.length === 0) {
         return {
           thought: '路线规划失败',
-          answer: '抱歉，无法为您规划路线，请检查起点和终点是否正确。',
+          answer: '抱歉，无法为您规划路线，请检查起点和终点是否正确。'
         };
       }
 
@@ -245,11 +232,11 @@ class RouteSkill {
           time_breakdown: scheme.timeBreakdown,
           dest_coord: {
             lng: geoDest.longitude,
-            lat: geoDest.latitude,
-          },
+            lat: geoDest.latitude
+          }
         })),
         recommended_index: 0,
-        natural_advice: naturalRouteAdvice,
+        natural_advice: naturalRouteAdvice
       };
 
       answer = `从${cleanOrigin}到${cleanDestination}的出行方案：\n\n`;
@@ -298,18 +285,16 @@ class RouteSkill {
       return {
         thought: '路线规划完成',
         answer: answer,
-        data: structuredResponse,
+        data: structuredResponse
       };
     } catch (error) {
       console.error('路线规划失败:', error);
       return {
         thought: '路线规划失败',
-        answer: '抱歉，处理您的路线请求时出现了问题，请稍后重试。',
+        answer: '抱歉，处理您的路线请求时出现了问题，请稍后重试。'
       };
     }
   }
-
-  
 
   async execute(params, session) {
     try {
@@ -326,7 +311,10 @@ class RouteSkill {
         }
       }
 
-      const isRoutePlanningCmd = params.originalMessage === '__ROUTE_PLANNING__' || (params.originalMessage && params.originalMessage.includes('我想规划路线'));
+      const isRoutePlanningCmd =
+        params.originalMessage === '__ROUTE_PLANNING__' ||
+        (params.originalMessage &&
+          params.originalMessage.includes('我想规划路线'));
       if (isRoutePlanningCmd) {
         origin = null;
         destination = null;
@@ -337,7 +325,7 @@ class RouteSkill {
           needs_user_input: true,
           session_info: {
             waiting_for: 'origin'
-          },
+          }
         };
       }
 
@@ -354,9 +342,15 @@ class RouteSkill {
 
       const isCorrecting = this.isCorrectingInput(params.originalMessage || '');
       if (isCorrecting) {
-        const corrected = this.parseCorrectedInput(params.originalMessage || '');
-        if (corrected.origin) origin = corrected.origin;
-        if (corrected.destination) destination = corrected.destination;
+        const corrected = this.parseCorrectedInput(
+          params.originalMessage || ''
+        );
+        if (corrected.origin) {
+          origin = corrected.origin;
+        }
+        if (corrected.destination) {
+          destination = corrected.destination;
+        }
       }
 
       const originalMessage = params.originalMessage || '';
@@ -367,10 +361,14 @@ class RouteSkill {
 
         if (hasFrom && !hasTo) {
           const parsed = this.parseOriginAndDestination(originalMessage);
-          if (parsed.origin) origin = parsed.origin;
+          if (parsed.origin) {
+            origin = parsed.origin;
+          }
         } else if (hasTo && !hasFrom) {
           const parsed = this.parseOriginAndDestination(originalMessage);
-          if (parsed.destination) destination = parsed.destination;
+          if (parsed.destination) {
+            destination = parsed.destination;
+          }
         } else if (!hasFrom && !hasTo) {
           if (pendingRouteInfo) {
             if (!pendingRouteInfo.origin) {
@@ -457,8 +455,8 @@ class RouteSkill {
           needs_user_input: true,
           session_info: {
             ...sessionInfo,
-            waiting_for: waitingFor,
-          },
+            waiting_for: waitingFor
+          }
         };
       }
 
@@ -467,7 +465,7 @@ class RouteSkill {
       console.error('执行路线规划技能失败:', error);
       return {
         thought: '执行失败',
-        answer: '抱歉，处理您的请求时出现了问题，请稍后重试。',
+        answer: '抱歉，处理您的请求时出现了问题，请稍后重试。'
       };
     }
   }

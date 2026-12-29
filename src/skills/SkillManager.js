@@ -1,6 +1,3 @@
-
-
-
 const RouteSkill = require('./RouteSkill');
 const WeatherSkill = require('./WeatherSkill');
 const POISkill = require('./POISkill');
@@ -16,8 +13,6 @@ class SkillManager {
     this.initializeSkills();
   }
 
-  
-
   initializeSkills() {
     this.skills = {
       RouteSkill: new RouteSkill(this.mcp, this.weather),
@@ -25,11 +20,9 @@ class SkillManager {
       POISkill: new POISkill(this.mcp),
       GeneralInfoSkill: new GeneralInfoSkill(this.mcp),
       AskUserSkill: new AskUserSkill(),
-      ShowMoreSkill: new ShowMoreSkill(),
+      ShowMoreSkill: new ShowMoreSkill()
     };
   }
-
-  
 
   async executeSkill(skillName, params, session) {
     try {
@@ -39,18 +32,17 @@ class SkillManager {
       }
       return {
         thought: '未知技能',
-        answer: '抱歉，我还不会处理这类问题。请用简单清晰的语言告诉我您的需求，谢谢！',
+        answer:
+          '抱歉，我还不会处理这类问题。请用简单清晰的语言告诉我您的需求，谢谢！'
       };
     } catch (error) {
       console.error(`执行技能 ${skillName} 失败:`, error);
       return {
         thought: '技能执行失败',
-        answer: '抱歉，处理您的请求时出现了问题，请稍后重试。',
+        answer: '抱歉，处理您的请求时出现了问题，请稍后重试。'
       };
     }
   }
-
-  
 
   getSkillList() {
     return Object.keys(this.skills);

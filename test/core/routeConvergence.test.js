@@ -1,9 +1,8 @@
-
-
-
 const MultiTurnTravelAssistant = require('../../src/core/multiTurnTravelAssistant');
 const RouteSkill = require('../../src/skills/RouteSkill');
-const { ConversationSession } = require('../../src/session/conversationSession');
+const {
+  ConversationSession
+} = require('../../src/session/conversationSession');
 
 describe('路线规划实现收敛', () => {
   let assistant;
@@ -25,9 +24,8 @@ describe('路线规划实现收敛', () => {
   });
 
   it('should parse endpoints for route requests', () => {
-    const { origin, destination } = assistant.parseOriginAndDestination(
-      '从广州到深圳'
-    );
+    const { origin, destination } =
+      assistant.parseOriginAndDestination('从广州到深圳');
 
     expect(origin).toBe('广州');
     expect(destination).toBe('深圳');
@@ -45,16 +43,16 @@ describe('路线规划实现收敛', () => {
         geocode: jest.fn().mockResolvedValue({
           longitude: 113.1,
           latitude: 23.2,
-          adcode: '440100',
+          adcode: '440100'
         }),
         getDirections: jest.fn().mockResolvedValue([
           {
             type: '驾车',
             duration: '30分钟',
             cost: '¥20',
-            distance: '10000',
-          },
-        ]),
+            distance: '10000'
+          }
+        ])
       },
       {}
     );

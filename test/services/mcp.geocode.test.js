@@ -1,11 +1,8 @@
-
-
-
 const MCP = require('../../src/services/mcp');
 
 const OK_RESPONSE = JSON.stringify({
   status: '1',
-  geocodes: [{ location: '113.1,23.2', adcode: '440111' }],
+  geocodes: [{ location: '113.1,23.2', adcode: '440111' }]
 });
 
 describe('MCP.geocode 请求治理', () => {
@@ -40,7 +37,7 @@ describe('MCP.geocode 请求治理', () => {
     expect(first).toEqual({
       longitude: 113.1,
       latitude: 23.2,
-      adcode: '440111',
+      adcode: '440111'
     });
     expect(second).toEqual(first);
     expect(spy).toHaveBeenCalledTimes(1);

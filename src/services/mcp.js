@@ -9,7 +9,7 @@ const {
   COMMON_CITIES,
   EXCLUDED_STREET_NAMES,
   DISTRICT_TO_CITY,
-  PROVINCES,
+  PROVINCES
 } = require('../config/config');
 
 const REQUEST_TIMEOUT = 10000;
@@ -38,7 +38,7 @@ const ADDRESS_SUFFIXES = [
   '广场',
   '大学',
   '医院',
-  '景区',
+  '景区'
 ];
 const MAX_ADDRESS_VARIATIONS = 8;
 const GEOCODE_CACHE_TTL_MS = 5 * 60 * 1000;
@@ -98,10 +98,11 @@ class MCP {
       return null;
     }
 
+    const cacheKey = `${cleanedAddress}|${this.extractCityName(
+      cleanedAddress
+    )}`;
+
     try {
-      const cacheKey = `${cleanedAddress}|${this.extractCityName(
-        cleanedAddress
-      )}`;
       const cached = this.geocodeCache.get(cacheKey);
       if (cached) {
         if (cached.expiresAt > Date.now()) {
@@ -110,9 +111,10 @@ class MCP {
         this.geocodeCache.delete(cacheKey);
       }
 
-      const variations = this
-        .generateAddressVariations(cleanedAddress)
-        .slice(0, MAX_ADDRESS_VARIATIONS);
+      const variations = this.generateAddressVariations(cleanedAddress).slice(
+        0,
+        MAX_ADDRESS_VARIATIONS
+      );
 
       for (const variation of variations) {
         try {
@@ -133,7 +135,7 @@ class MCP {
             const geo = {
               longitude: parseFloat(location[0]),
               latitude: parseFloat(location[1]),
-              adcode: result.geocodes[0].adcode,
+              adcode: result.geocodes[0].adcode
             };
             this.rememberGeocode(cacheKey, geo);
             return geo;
@@ -160,9 +162,8 @@ class MCP {
     if (typeof address !== 'string') {
       return '';
     }
-    return this
-      .normalizeAddress(address)
-      .replace(/\（.*?\）/g, '')
+    return this.normalizeAddress(address)
+      .replace(/（.*?）/g, '')
       .replace(/\(.*?\)/g, '')
       .trim();
   }
@@ -174,7 +175,7 @@ class MCP {
     }
     this.geocodeCache.set(key, {
       value,
-      expiresAt: Date.now() + GEOCODE_CACHE_TTL_MS,
+      expiresAt: Date.now() + GEOCODE_CACHE_TTL_MS
     });
   }
 
@@ -192,7 +193,9 @@ class MCP {
     }
 
     const city = this.extractCityName(address);
-    const cityPrefixMatch = address.match(/^(.+?[市区县]|北京|上海|天津|重庆)(.+)$/);
+    const cityPrefixMatch = address.match(
+      /^(.+?[市区县]|北京|上海|天津|重庆)(.+)$/
+    );
     if (cityPrefixMatch) {
       const rest = cityPrefixMatch[2].trim();
       if (rest.length >= 2 && !/^[市区县镇]/.test(rest)) {
@@ -228,7 +231,7 @@ class MCP {
         return {
           longitude: parseFloat(location[0]),
           latitude: parseFloat(location[1]),
-          adcode: adcode,
+          adcode: adcode
         };
       } else {
         return null;
@@ -239,7 +242,9 @@ class MCP {
   }
 
   getCityAdcode(adcode) {
-    if (!adcode) return '440100';
+    if (!adcode) {
+      return '440100';
+    }
     return DISTRICT_TO_CITY[adcode] || adcode.substring(0, 2) + '0000';
   }
 
@@ -247,7 +252,7 @@ class MCP {
     for (const city of COMMON_CITIES) {
       if (address.includes(city)) {
         const isStreetName = EXCLUDED_STREET_NAMES.some(
-          (street) => street.includes(city) && address.includes(street)
+          street => street.includes(city) && address.includes(street)
         );
         if (!isStreetName) {
           return city;
@@ -268,7 +273,9 @@ class MCP {
   }
 
   normalizeAddress(address) {
-    if (!address) return address;
+    if (!address) {
+      return address;
+    }
 
     let normalized = address.trim();
 
@@ -277,8 +284,6 @@ class MCP {
     const addressAliasMap = {
       大学城南: '大学城南地铁站',
       大学城北: '大学城北地铁站',
-      广州南站: '广州南地铁站',
-      广州东站: '广州东地铁站',
       广州站: '广州地铁站',
       体育西路: '体育西路地铁站',
       客村: '客村地铁站',
@@ -317,7 +322,7 @@ class MCP {
       越秀公园: '越秀公园',
       流花湖公园: '流花湖公园',
       麓湖公园: '麓湖公园',
-      天河公园: '天河公园',
+      天河公园: '天河公园'
     };
 
     for (const [alias, fullName] of Object.entries(addressAliasMap)) {
@@ -327,121 +332,9 @@ class MCP {
       }
     }
 
-    const suffixMap = {
-      地铁站: '地铁站',
-      站: '地铁站',
-      广场: '广场',
-      大厦: '大厦',
-      酒店: '酒店',
-      公园: '公园',
-      花园: '花园',
-      中心: '中心',
-      医院: '医院',
-      学校: '学校',
-      大学: '大学',
-      学院: '学院',
-      商场: '商场',
-      步行街: '步行街',
-      街道: '街道',
-      路: '路',
-      街: '街',
-      巷: '巷',
-      弄: '弄',
-      村: '村',
-      社区: '社区',
-      小区: '小区',
-      大厦: '大厦',
-      写字楼: '写字楼',
-      酒店: '酒店',
-      宾馆: '宾馆',
-      饭店: '饭店',
-      餐厅: '餐厅',
-      咖啡厅: '咖啡厅',
-      酒吧: '酒吧',
-      KTV: 'KTV',
-      电影院: '电影院',
-      剧院: '剧院',
-      体育馆: '体育馆',
-      体育场: '体育场',
-      游泳馆: '游泳馆',
-      健身房: '健身房',
-      医院: '医院',
-      诊所: '诊所',
-      药店: '药店',
-      银行: '银行',
-      邮局: '邮局',
-      超市: '超市',
-      便利店: '便利店',
-      加油站: '加油站',
-      停车场: '停车场',
-      加油站: '加油站',
-      汽车站: '汽车站',
-      火车站: '火车站',
-      机场: '机场',
-      港口: '港口',
-      码头: '码头',
-      公园: '公园',
-      花园: '花园',
-      植物园: '植物园',
-      动物园: '动物园',
-      博物馆: '博物馆',
-      美术馆: '美术馆',
-      图书馆: '图书馆',
-      科技馆: '科技馆',
-      少年宫: '少年宫',
-      文化宫: '文化宫',
-      体育馆: '体育馆',
-      体育场: '体育场',
-      游泳馆: '游泳馆',
-      健身房: '健身房',
-      学校: '学校',
-      幼儿园: '幼儿园',
-      小学: '小学',
-      中学: '中学',
-      大学: '大学',
-      学院: '学院',
-      研究院: '研究院',
-      研究所: '研究所',
-      实验室: '实验室',
-      公司: '公司',
-      企业: '企业',
-      工厂: '工厂',
-      工地: '工地',
-      仓库: '仓库',
-      物流中心: '物流中心',
-      批发市场: '批发市场',
-      零售市场: '零售市场',
-      商场: '商场',
-      购物中心: '购物中心',
-      步行街: '步行街',
-      商业街: '商业街',
-      店铺: '店铺',
-      商店: '商店',
-      门店: '门店',
-      摊位: '摊位',
-      摊位: '摊位',
-      摊点: '摊点',
-      摊位: '摊位',
-      摊点: '摊点',
-      摊位: '摊位',
-      摊点: '摊点',
-      摊位: '摊位',
-      摊点: '摊点',
-    };
-
     normalized = normalized.replace(/\s+/g, ' ').trim();
 
     return normalized;
-  }
-
-  getDefaultLocation(address) {
-    for (const city in CITY_CENTERS) {
-      if (address.includes(city)) {
-        return CITY_CENTERS[city];
-      }
-    }
-
-    return CITY_CENTERS['广州'];
   }
 
   async driving(origin, destination, extensions = 'all', strategy = 10) {
@@ -463,14 +356,14 @@ class MCP {
         const tolls =
           path.tolls !== undefined && path.tolls > 0
             ? path.tolls
-            : Math.round((parseInt(distance) / 1000) * 1.05);
+            : Math.round((parseInt(distance, 10) / 1000) * 1.05);
         const cost = tolls;
 
         let roadNames = [];
         let trafficLights = 0;
         if (path.steps && path.steps.length > 0) {
           const roads = new Set();
-          path.steps.forEach((step) => {
+          path.steps.forEach(step => {
             if (
               step.road_name &&
               step.road_name !== '' &&
@@ -481,7 +374,7 @@ class MCP {
           });
           roadNames = Array.from(roads).slice(0, 5);
 
-          path.steps.forEach((step) => {
+          path.steps.forEach(step => {
             if (step.traffic_lights !== undefined) {
               trafficLights += step.traffic_lights;
             }
@@ -495,7 +388,7 @@ class MCP {
           distance: distance,
           roadNames: roadNames,
           trafficLights: trafficLights,
-          path: path,
+          path: path
         };
       } else {
         return null;
@@ -545,10 +438,10 @@ class MCP {
           const segments = [];
           const structuredSteps = [];
           if (transit.segments) {
-            transit.segments.forEach((segment) => {
+            transit.segments.forEach(segment => {
               if (segment.walking) {
-                let walkDist = parseInt(segment.walking.distance) || 0;
-                let walkTime = parseInt(segment.walking.duration) || 0;
+                let walkDist = parseInt(segment.walking.distance, 10) || 0;
+                let walkTime = parseInt(segment.walking.duration, 10) || 0;
 
                 if (walkTime > 1000000) {
                   walkTime = Math.round(walkTime / 1000);
@@ -575,7 +468,7 @@ class MCP {
                     type: 'walk',
                     distance_meters: walkDist,
                     distance_km: walkDist / 1000,
-                    duration_minutes: Math.round(walkTime / 60),
+                    duration_minutes: Math.round(walkTime / 60)
                   });
                 } else if (walkDist > 50) {
                   segments.push(`步行${walkDist}米到车站`);
@@ -583,13 +476,13 @@ class MCP {
                     type: 'walk',
                     distance_meters: walkDist,
                     distance_km: walkDist / 1000,
-                    duration_minutes: Math.round(walkTime / 60),
+                    duration_minutes: Math.round(walkTime / 60)
                   });
                 }
               }
 
               if (segment.bus) {
-                segment.bus.buslines.forEach((busline) => {
+                segment.bus.buslines.forEach(busline => {
                   let name = busline.name || '未知线路';
 
                   let passStops = '若干';
@@ -620,7 +513,7 @@ class MCP {
                       line: lineName,
                       start: startStop,
                       end: endStop,
-                      stops: passStops,
+                      stops: passStops
                     });
                     structuredSteps.push({
                       type: 'metro',
@@ -628,7 +521,7 @@ class MCP {
                       direction: `${startStop}→${endStop}`,
                       start: startStop,
                       end: endStop,
-                      stops: passStops,
+                      stops: passStops
                     });
                   } else if (name !== '未知线路' && !name.includes('城际')) {
                     if (!name.includes('(') && !name.includes('（')) {
@@ -644,7 +537,7 @@ class MCP {
                         direction: `${startStop}→${endStop}`,
                         start: startStop,
                         end: endStop,
-                        stops: passStops,
+                        stops: passStops
                       });
                     } else {
                       segments.push(`公交${name}，经过${passStops}站`);
@@ -654,7 +547,7 @@ class MCP {
                         direction: '',
                         start: '起点站',
                         end: '终点站',
-                        stops: passStops,
+                        stops: passStops
                       });
                     }
                   }
@@ -681,7 +574,7 @@ class MCP {
                     direction: `${startStation}→${arrivalStation}`,
                     start: startStation,
                     end: arrivalStation,
-                    stops: viaNum,
+                    stops: viaNum
                   });
                 }
               }
@@ -703,31 +596,39 @@ class MCP {
           }
 
           let estimatedCost = 2;
-          const distanceKm = parseInt(distance) / 1000;
+          const distanceKm = parseInt(distance, 10) / 1000;
           const metroCount = metroLines.length;
 
           if (metroCount > 0) {
             estimatedCost = 2 + Math.floor(distanceKm * 0.45);
-            if (estimatedCost > 25) estimatedCost = 25;
-            if (estimatedCost < 2) estimatedCost = 2;
+            if (estimatedCost > 25) {
+              estimatedCost = 25;
+            }
+            if (estimatedCost < 2) {
+              estimatedCost = 2;
+            }
           } else {
             estimatedCost = 2 + Math.floor(distanceKm * 0.25);
-            if (estimatedCost > 8) estimatedCost = 8;
-            if (estimatedCost < 2) estimatedCost = 2;
+            if (estimatedCost > 8) {
+              estimatedCost = 8;
+            }
+            if (estimatedCost < 2) {
+              estimatedCost = 2;
+            }
           }
 
           let displayCost = '¥2';
           let originalCost = null;
 
           if (cost && !isNaN(cost) && cost > 0) {
-            originalCost = parseInt(cost);
+            originalCost = parseInt(cost, 10);
             displayCost = `¥${originalCost}`;
           } else if (
             transit.cost &&
             transit.cost !== '' &&
             !isNaN(transit.cost)
           ) {
-            originalCost = parseInt(transit.cost);
+            originalCost = parseInt(transit.cost, 10);
             displayCost = `¥${originalCost}`;
           }
 
@@ -752,7 +653,7 @@ class MCP {
             timeBreakdown.push(...walkingDetails);
           }
           if (metroDetails.length > 0) {
-            metroDetails.forEach((m) => {
+            metroDetails.forEach(m => {
               timeBreakdown.push(`地铁${m.line} ${m.start}→${m.end}`);
             });
           }
@@ -771,7 +672,7 @@ class MCP {
             metroDetails: metroDetails,
             timeBreakdown: timeBreakdown,
             recommendedReason: recommendedReason,
-            isRecommended: index === 0 && metroLines.length > 0,
+            isRecommended: index === 0 && metroLines.length > 0
           });
         });
 
@@ -806,7 +707,7 @@ class MCP {
           type: '步行',
           duration: `${duration}分钟`,
           cost: '¥0',
-          distance: distance,
+          distance: distance
         };
       } else {
         return null;
@@ -837,7 +738,7 @@ class MCP {
           type: '骑行',
           duration: `${duration}分钟`,
           cost: '¥0',
-          distance: distance,
+          distance: distance
         };
       } else {
         return null;
@@ -921,27 +822,27 @@ class MCP {
           transfers: [
             `步行或打车到${originHub.railway}`,
             `乘坐高铁（车次以12306实时查询为准，耗时与票价为估算），在${destinationHub.railway}下车`,
-            '步行或打车到目的地',
+            '步行或打车到目的地'
           ],
           structuredSteps: [
             {
               type: 'walk',
               distance_meters: 500,
-              duration_minutes: 6,
+              duration_minutes: 6
             },
             {
               type: 'train',
               line: '高铁（班次以12306实时查询为准）',
               start: originHub.railway,
               end: destinationHub.railway,
-              duration_minutes: trainDuration,
+              duration_minutes: trainDuration
             },
             {
               type: 'walk',
               distance_meters: 500,
-              duration_minutes: 6,
-            },
-          ],
+              duration_minutes: 6
+            }
+          ]
         });
 
         const flightDuration = Math.round((cityDistance / 650) * 60);
@@ -955,27 +856,27 @@ class MCP {
           transfers: [
             `步行或打车到${originHub.airport}（建议提前2小时到达）`,
             `乘坐航班（航班号以航司/票务平台实时查询为准，耗时与票价为估算），在${destinationHub.airport}降落`,
-            '落地后约30分钟出站，步行或打车到目的地',
+            '落地后约30分钟出站，步行或打车到目的地'
           ],
           structuredSteps: [
             {
               type: 'walk',
               distance_meters: 1000,
-              duration_minutes: 12,
+              duration_minutes: 12
             },
             {
               type: 'plane',
               line: '航班（班次以实时查询为准）',
               start: originHub.airport,
               end: destinationHub.airport,
-              duration_minutes: totalFlightDuration,
+              duration_minutes: totalFlightDuration
             },
             {
               type: 'walk',
               distance_meters: 1000,
-              duration_minutes: 12,
-            },
-          ],
+              duration_minutes: 12
+            }
+          ]
         });
       }
 
@@ -1054,7 +955,7 @@ class MCP {
         );
         debug.log('[DEBUG] 驾车结果:', drivingResult);
         if (drivingResult) {
-          const drivingDistance = parseInt(drivingResult.distance) / 1000;
+          const drivingDistance = parseInt(drivingResult.distance, 10) / 1000;
           debug.log(` 驾车距离: ${drivingDistance}km, 直线距离: ${distance}km`);
 
           let maxDistanceRatio = 1.5;
@@ -1072,9 +973,9 @@ class MCP {
                   type: 'drive',
                   start: originAddress,
                   end: destinationAddress,
-                  duration_minutes: parseInt(drivingResult.duration),
-                  distance_meters: parseInt(drivingResult.distance),
-                },
+                  duration_minutes: parseInt(drivingResult.duration, 10),
+                  distance_meters: parseInt(drivingResult.distance, 10)
+                }
               ];
             }
             directions.push(drivingResult);
@@ -1157,8 +1058,8 @@ class MCP {
               transfers: [
                 '检测到同城出行，建议使用地铁',
                 '但具体线路查询失败，请使用本地地图APP查询',
-                '或尝试使用更精确的地铁站名',
-              ],
+                '或尝试使用更精确的地铁站名'
+              ]
             });
           }
         } catch (error) {
@@ -1172,8 +1073,8 @@ class MCP {
               transfers: [
                 '检测到同城出行，建议使用地铁',
                 '但具体线路查询失败，请使用本地地图APP查询',
-                '或尝试使用更精确的地铁站名',
-              ],
+                '或尝试使用更精确的地铁站名'
+              ]
             });
           }
         }
@@ -1248,7 +1149,6 @@ class MCP {
 
       const distance = this.calculateDistance(origin, destination);
 
-
       const directions = [];
 
       const drivingResult = await this.driving(origin, destination, 'all', 10);
@@ -1264,7 +1164,7 @@ class MCP {
           null
         );
         if (transitResults && transitResults.length > 0) {
-          transitResults.forEach((transit) => {
+          transitResults.forEach(transit => {
             directions.push(transit);
           });
         }
@@ -1308,14 +1208,12 @@ class MCP {
       return {
         railway: hub.railway,
         airport:
-          typeof hub.airport === 'function'
-            ? hub.airport(address)
-            : hub.airport,
+          typeof hub.airport === 'function' ? hub.airport(address) : hub.airport
       };
     }
     return {
       railway: `${city}站`,
-      airport: `${city}机场`,
+      airport: `${city}机场`
     };
   }
 
@@ -1344,16 +1242,16 @@ class MCP {
 
       if (result.status === '1' && result.pois && result.pois.length > 0) {
         return result.pois
-          .map((poi) => ({
+          .map(poi => ({
             name: poi.name,
             address: poi.address || '',
-            distance: parseInt(poi.distance) || 0,
+            distance: parseInt(poi.distance, 10) || 0,
             location: {
               longitude: parseFloat(poi.location.split(',')[0]),
-              latitude: parseFloat(poi.location.split(',')[1]),
+              latitude: parseFloat(poi.location.split(',')[1])
             },
             tel: poi.tel || '',
-            type: poi.type || '',
+            type: poi.type || ''
           }))
           .slice(0, limit);
       } else {

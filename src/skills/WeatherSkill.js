@@ -1,12 +1,7 @@
-
-
-
 class WeatherSkill {
   constructor(weather) {
     this.weather = weather;
   }
-
-  
 
   getFallbackAdvice(location, time) {
     const timeText = time || '今天';
@@ -19,8 +14,6 @@ class WeatherSkill {
     );
   }
 
-  
-
   formatWeatherAnswer(weather, location, time) {
     const w = weather;
     const timeText = time ? `${time}的` : '当前';
@@ -31,8 +24,6 @@ class WeatherSkill {
       `风力${w.windDir || '?'} ${w.windScale || '?'}级`
     );
   }
-
-  
 
   async execute(params, session) {
     let { location, locations, time, multi_location } = params;
@@ -46,7 +37,7 @@ class WeatherSkill {
             weatherResults.push({
               location: loc,
               weather: weather.weather,
-              advice: this.weather.generateSmartAdvice(weather.weather),
+              advice: this.weather.generateSmartAdvice(weather.weather)
             });
           }
         } catch (error) {
@@ -78,7 +69,7 @@ class WeatherSkill {
       } else {
         answer = weatherResults
           .map(
-            (r) =>
+            r =>
               `${r.location}：${this.formatWeatherAnswer(r.weather, r.location, time)}\n${r.advice.join('，')}`
           )
           .join('\n\n');
@@ -86,7 +77,7 @@ class WeatherSkill {
 
       return {
         thought: `WeatherSkill: 多地点天气查询 ${locations.join(', ')}`,
-        answer: answer,
+        answer: answer
       };
     }
 
@@ -121,7 +112,7 @@ class WeatherSkill {
       answer = this.formatWeatherAnswer(weather.weather, targetLocation, time);
       const advice = this.weather.generateSmartAdvice(weather.weather);
       answer += '\n\n出行建议：\n';
-      advice.forEach((item) => {
+      advice.forEach(item => {
         answer += `- ${item}\n`;
       });
 
@@ -138,17 +129,15 @@ class WeatherSkill {
 
     return {
       thought: `WeatherSkill: 为${targetLocation}生成${time || '今天'}的建议`,
-      answer: answer,
+      answer: answer
     };
   }
-
-  
 
   async askUserLocation(session) {
     session.pendingField = 'location';
     return {
       thought: '询问用户',
-      answer: '请问您想查询哪个地点的天气？',
+      answer: '请问您想查询哪个地点的天气？'
     };
   }
 }

@@ -12,7 +12,7 @@ class VectorStore {
       this.client = new MilvusClient({
         address: process.env.MILVUS_ADDRESS || 'localhost:19530',
         username: process.env.MILVUS_USERNAME || '',
-        password: process.env.MILVUS_PASSWORD || '',
+        password: process.env.MILVUS_PASSWORD || ''
       });
 
       await this.createCollection();
@@ -30,12 +30,12 @@ class VectorStore {
         await this.client.createCollection({
           collection_name: this.collectionName,
           dimension: this.dimension,
-          metric_type: 'L2',
+          metric_type: 'L2'
         });
 
         await this.client.createPartition({
           collection_name: this.collectionName,
-          partition_name: 'default',
+          partition_name: 'default'
         });
 
         await this.client.createIndex({
@@ -43,7 +43,7 @@ class VectorStore {
           field_name: 'vector',
           index_type: 'HNSW',
           metric_type: 'L2',
-          params: JSON.stringify({ M: 16, efConstruction: 200 }),
+          params: JSON.stringify({ M: 16, efConstruction: 200 })
         });
 
         console.log('Milvus collection created successfully');
@@ -67,7 +67,7 @@ class VectorStore {
     }
 
     const norm = Math.sqrt(vector.reduce((sum, val) => sum + val * val, 0));
-    return vector.map((val) => (norm > 0 ? val / norm : 0));
+    return vector.map(val => (norm > 0 ? val / norm : 0));
   }
 
   async embedText(text) {
@@ -87,9 +87,9 @@ class VectorStore {
             vector: vector,
             session_id: sessionId,
             text: text,
-            timestamp: Date.now(),
-          },
-        ],
+            timestamp: Date.now()
+          }
+        ]
       });
 
       return true;
@@ -108,19 +108,24 @@ class VectorStore {
         vectors: [queryVector],
         limit: limit,
         filter: `session_id == "${sessionId}"`,
-        output_fields: ['text', 'timestamp'],
+        output_fields: ['text', 'timestamp']
       });
 
-      if (!results || !results.results || !results.results[0] || !results.results[0].hits) {
+      if (
+        !results ||
+        !results.results ||
+        !results.results[0] ||
+        !results.results[0].hits
+      ) {
         return [];
       }
 
       return results.results[0].hits
-        .filter((hit) => hit && hit.entity && hit.entity.text)
-        .map((hit) => ({
+        .filter(hit => hit && hit.entity && hit.entity.text)
+        .map(hit => ({
           text: hit.entity.text,
           distance: hit.score,
-          timestamp: hit.entity.timestamp || Date.now(),
+          timestamp: hit.entity.timestamp || Date.now()
         }));
     } catch (error) {
       console.error('Error searching context:', error);
@@ -132,7 +137,7 @@ class VectorStore {
     try {
       await this.client.delete({
         collection_name: this.collectionName,
-        filter: `session_id == "${sessionId}"`,
+        filter: `session_id == "${sessionId}"`
       });
       return true;
     } catch (error) {

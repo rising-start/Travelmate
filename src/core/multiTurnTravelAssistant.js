@@ -4,24 +4,20 @@ const Weather = require('../services/weather');
 const {
   SessionManager,
   DIALOG_STATES,
-  INTENT_TYPES,
+  INTENT_TYPES
 } = require('../session/conversationSession');
 const {
   determineNextState,
-  buildContextAwarePrompt,
+  buildContextAwarePrompt
 } = require('../session/dialogManager');
 const SkillManager = require('../skills/SkillManager');
 const {
   sanitizeUserInput,
   isValidInstruction,
-  sanitizeInstructionParams,
+  sanitizeInstructionParams
 } = require('../utils/inputGuard');
 
-
-
 class MultiTurnTravelAssistant {
-  
-
   constructor() {
     this.llm = new LLMService();
     this.mcp = new MCPService();
@@ -31,8 +27,6 @@ class MultiTurnTravelAssistant {
     this.sessionManager.startCleanupTimer();
   }
 
-  
-
   async processUserInput(userInput, sessionId = 'default') {
     const startTime = Date.now();
     userInput = sanitizeUserInput(userInput, 1000);
@@ -40,7 +34,7 @@ class MultiTurnTravelAssistant {
       return {
         thought: '空输入',
         answer: '请输入您想查询的内容哦～',
-        success: true,
+        success: true
       };
     }
     try {
@@ -55,20 +49,23 @@ class MultiTurnTravelAssistant {
         return {
           thought: '重置会话',
           answer: '好的，我们重新开始！请问您想去哪里？',
-          responseTime: elapsed,
+          responseTime: elapsed
         };
       }
 
-      if (userInput.includes('我想规划路线') || userInput.includes('规划路线')) {
+      if (
+        userInput.includes('我想规划路线') ||
+        userInput.includes('规划路线')
+      ) {
         console.log('检测到规划路线请求，直接调用RouteSkill');
         const instruction = {
           selected_skill: 'RouteSkill',
           params: {
             origin: null,
             destination: null,
-            _originalMessage: userInput,
+            _originalMessage: userInput
           },
-          confidence: 1.0,
+          confidence: 1.0
         };
 
         const response = await this.executeInstruction(instruction, session);
@@ -79,14 +76,19 @@ class MultiTurnTravelAssistant {
           await this.sessionManager.saveSession(session);
           return {
             ...response,
-            responseTime: elapsed,
+            responseTime: elapsed
           };
         }
       }
 
-      const directPoiPattern = /(.+?)(?:有什么好玩的|有什么地方玩|有什么景点|有什么好玩的地方)/;
+      const directPoiPattern =
+        /(.+?)(?:有什么好玩的|有什么地方玩|有什么景点|有什么好玩的地方)/;
       const directPoiMatch = userInput.match(directPoiPattern);
-      if (directPoiMatch && directPoiMatch[1] && directPoiMatch[1].trim().length > 0) {
+      if (
+        directPoiMatch &&
+        directPoiMatch[1] &&
+        directPoiMatch[1].trim().length > 0
+      ) {
         console.log('检测到POI搜索请求，直接调用POISkill');
         const center = directPoiMatch[1].trim();
         const instruction = {
@@ -94,9 +96,9 @@ class MultiTurnTravelAssistant {
           params: {
             center: center,
             keywords: '好玩的',
-            _originalMessage: userInput,
+            _originalMessage: userInput
           },
-          confidence: 1.0,
+          confidence: 1.0
         };
 
         const response = await this.executeInstruction(instruction, session);
@@ -107,7 +109,7 @@ class MultiTurnTravelAssistant {
           await this.sessionManager.saveSession(session);
           return {
             ...response,
-            responseTime: elapsed,
+            responseTime: elapsed
           };
         }
       }
@@ -120,9 +122,9 @@ class MultiTurnTravelAssistant {
           params: {
             origin: null,
             destination: null,
-            _originalMessage: userInput,
+            _originalMessage: userInput
           },
-          confidence: 1.0,
+          confidence: 1.0
         };
 
         const response = await this.executeInstruction(instruction, session);
@@ -133,7 +135,7 @@ class MultiTurnTravelAssistant {
           await this.sessionManager.saveSession(session);
           return {
             ...response,
-            responseTime: elapsed,
+            responseTime: elapsed
           };
         }
       }
@@ -175,7 +177,7 @@ class MultiTurnTravelAssistant {
             await this.sessionManager.saveSession(session);
             return {
               ...response,
-              responseTime: elapsed,
+              responseTime: elapsed
             };
           }
         } catch (error) {
@@ -191,11 +193,15 @@ class MultiTurnTravelAssistant {
             {
               origin: endpoints.origin,
               destination: endpoints.destination,
-              originalMessage: userInput,
+              originalMessage: userInput
             },
             session
           );
-          if (routeResult && routeResult.answer && !routeResult.needs_user_input) {
+          if (
+            routeResult &&
+            routeResult.answer &&
+            !routeResult.needs_user_input
+          ) {
             const elapsed = Date.now() - startTime;
             console.log(`[响应时间] 路线兜底(RouteSkill): ${elapsed}ms`);
             await session.addToHistory(userInput, routeResult.answer);
@@ -208,7 +214,7 @@ class MultiTurnTravelAssistant {
       }
 
       const localResult = await this.llm.localReact(userInput, {
-        geocode: async (address) => {
+        geocode: async address => {
           return await this.mcp.geocode(address);
         },
         get_directions: async (origin, destination, originCoord, destCoord) => {
@@ -228,7 +234,7 @@ class MultiTurnTravelAssistant {
         search_nearby: async (location, keywords, radius, limit) => {
           return await this.mcp.searchNearby(location, keywords, radius, limit);
         },
-        weather: async (city) => {
+        weather: async city => {
           try {
             return await this.weather.getWeatherByCityName(city);
           } catch (error) {
@@ -247,7 +253,7 @@ class MultiTurnTravelAssistant {
             console.error('生成出行建议失败:', error);
             return [];
           }
-        },
+        }
       });
 
       if (localResult.handled) {
@@ -273,7 +279,7 @@ class MultiTurnTravelAssistant {
         await this.sessionManager.saveSession(session);
         return {
           ...localResult,
-          responseTime: elapsed,
+          responseTime: elapsed
         };
       }
 
@@ -293,7 +299,7 @@ class MultiTurnTravelAssistant {
       await this.sessionManager.saveSession(session);
       return {
         ...response,
-        responseTime: elapsed,
+        responseTime: elapsed
       };
     } catch (error) {
       console.error('多轮对话处理失败:', error);
@@ -302,12 +308,10 @@ class MultiTurnTravelAssistant {
       return {
         thought: '处理失败',
         answer: '抱歉，处理您的请求时出现了问题，请稍后重试。',
-        responseTime: elapsed,
+        responseTime: elapsed
       };
     }
   }
-
-  
 
   isResetCommand(userInput) {
     const resetPatterns = [
@@ -316,17 +320,18 @@ class MultiTurnTravelAssistant {
       '算了',
       '取消',
       'reset',
-      '重新',
+      '重新'
     ];
-    return resetPatterns.some((pattern) => userInput.includes(pattern));
+    return resetPatterns.some(pattern => userInput.includes(pattern));
   }
-
-  
 
   fallbackIntentParsing(userInput, session) {
     const text = String(userInput);
 
-    let cleanedText = text.replace(/^用户:\s*/, '').trim();
+    let cleanedText = text
+      .replace(/^用户:\s*/, '')
+      .replace(/[？?！!。.,，\s]+$/g, '')
+      .trim();
 
     if (session) {
       const bestLocation = session.getBestLocationForContext(userInput);
@@ -338,27 +343,53 @@ class MultiTurnTravelAssistant {
       }
     }
 
+    // 无显式中心点的"附近有什么XXX"：使用当前定位作为搜索中心
+    const nearbyOnlyPattern =
+      /^(?:在)?(?:我)?(?:这)?(?:附近|周边|周围)(?:有没有|有什么|有|推荐|找|搜|查)(.+?)(?:吗|呢|啊)?$/;
+    const nearbyOnlyMatch = cleanedText.match(nearbyOnlyPattern);
+    if (nearbyOnlyMatch && nearbyOnlyMatch[1]) {
+      const center =
+        (session &&
+          (session.currentLocation ||
+            session.getBestLocationForContext(userInput))) ||
+        null;
+      if (center) {
+        return {
+          intent: INTENT_TYPES.QUERY,
+          poi_search: { enabled: true, keywords: nearbyOnlyMatch[1].trim() },
+          origin: center
+        };
+      }
+    }
+
     const poiPattern =
-      /(.+?)(?:附近|周边|周围|有什么|有|有没有|推荐|好玩)(?:的)?(?:地方|景点|餐厅|酒店)?(?:吗|呢|啊)?$/;
+      /(.+?)(?:附近|周边|周围|有什么|有|有没有|推荐|好玩)(?:的)?((?:地方|景点|餐厅|酒店|好吃的|好玩的|好喝的)?)(?:吗|呢|啊)?$/;
     const poiMatch = cleanedText.match(poiPattern);
     if (poiMatch && poiMatch[1] && poiMatch[1].trim().length > 0) {
-      let center = poiMatch[1].trim();
+      const rawCenter = poiMatch[1].trim();
+      let center =
+        rawCenter.replace(/(?:附近|周边|周围)$/, '').trim() || rawCenter;
       let keywords = poiMatch[2]?.trim() || '好玩的';
       return {
         intent: INTENT_TYPES.QUERY,
         poi_search: { enabled: true, keywords },
-        origin: center,
+        origin: center
       };
     }
-    
-    const directPoiPattern = /(.+?)(?:有什么好玩的|有什么地方玩|有什么景点|有什么好玩的地方)/;
+
+    const directPoiPattern =
+      /(.+?)(?:有什么好玩的|有什么地方玩|有什么景点|有什么好玩的地方)/;
     const directPoiMatch = cleanedText.match(directPoiPattern);
-    if (directPoiMatch && directPoiMatch[1] && directPoiMatch[1].trim().length > 0) {
+    if (
+      directPoiMatch &&
+      directPoiMatch[1] &&
+      directPoiMatch[1].trim().length > 0
+    ) {
       let center = directPoiMatch[1].trim();
       return {
         intent: INTENT_TYPES.QUERY,
         poi_search: { enabled: true, keywords: '好玩的' },
-        origin: center,
+        origin: center
       };
     }
 
@@ -369,7 +400,7 @@ class MultiTurnTravelAssistant {
         intent: INTENT_TYPES.PROVIDE_INFO,
         hasRouteIntent: true,
         origin: routeMatch[1].trim(),
-        destination: routeMatch[2].trim(),
+        destination: routeMatch[2].trim()
       };
     }
 
@@ -382,7 +413,7 @@ class MultiTurnTravelAssistant {
           intent: INTENT_TYPES.CONTINUE_JOURNEY,
           hasRouteIntent: true,
           origin: lastDest,
-          destination: continueMatch[1].trim(),
+          destination: continueMatch[1].trim()
         };
       }
     }
@@ -406,7 +437,7 @@ class MultiTurnTravelAssistant {
         return {
           intent: INTENT_TYPES.QUERY,
           isWeather: true,
-          location: lastSearched,
+          location: lastSearched
         };
       }
 
@@ -415,7 +446,7 @@ class MultiTurnTravelAssistant {
           intent: INTENT_TYPES.QUERY,
           isWeather: true,
           multi_location: true,
-          locations: [lastOrigin, lastDestination],
+          locations: [lastOrigin, lastDestination]
         };
       }
 
@@ -423,7 +454,7 @@ class MultiTurnTravelAssistant {
         return {
           intent: INTENT_TYPES.QUERY,
           isWeather: true,
-          location: lastOrigin || lastDestination,
+          location: lastOrigin || lastDestination
         };
       }
     }
@@ -432,7 +463,7 @@ class MultiTurnTravelAssistant {
       return {
         intent: INTENT_TYPES.QUERY,
         origin: weatherMatch[1].trim(),
-        isWeather: true,
+        isWeather: true
       };
     }
 
@@ -443,14 +474,14 @@ class MultiTurnTravelAssistant {
       destination: null,
       missingInfo: [],
       clarification: null,
-      adjustment: null,
+      adjustment: null
     };
   }
 
-  
-
   updateSessionFromIntent(session, intentResult) {
-    if (!intentResult) return;
+    if (!intentResult) {
+      return;
+    }
 
     if (intentResult.origin) {
       session.setOrigin(intentResult.origin);
@@ -484,8 +515,6 @@ class MultiTurnTravelAssistant {
     }
   }
 
-  
-
   normalizeIntentResult(llmResult) {
     const intent = llmResult.intent || INTENT_TYPES.UNKNOWN;
 
@@ -496,7 +525,7 @@ class MultiTurnTravelAssistant {
         origin: null,
         destination: null,
         missingInfo: [],
-        clarification: llmResult.clarification || '您指的是哪里？',
+        clarification: llmResult.clarification || '您指的是哪里？'
       };
     }
 
@@ -506,7 +535,7 @@ class MultiTurnTravelAssistant {
         hasRouteIntent: false,
         origin: llmResult.origin || null,
         destination: llmResult.destination || null,
-        missingInfo: [],
+        missingInfo: []
       };
     }
 
@@ -519,23 +548,19 @@ class MultiTurnTravelAssistant {
       origin: llmResult.origin || null,
       destination: llmResult.destination || null,
       missingInfo: llmResult.missing_info || [],
-      poi_search: llmResult.poi_search || null,
+      poi_search: llmResult.poi_search || null
     };
   }
-
-  
 
   async handlePoiSearch(session, center, poiSearch) {
     const params = {
       center: center,
       keywords: poiSearch.keywords,
-      radius: poiSearch.radius || 500,
-      limit: 10,
+      radius: poiSearch.radius || 1500,
+      limit: 20
     };
     return await this.skillManager.executeSkill('POISkill', params, session);
   }
-
-  
 
   async handleInfoCollection(session, intentResult) {
     if (intentResult.origin) {
@@ -560,9 +585,9 @@ class MultiTurnTravelAssistant {
         metadata: {
           weather: {
             origin: originWeather ? originWeather.weather : null,
-            destination: destWeather ? destWeather.weather : null,
-          },
-        },
+            destination: destWeather ? destWeather.weather : null
+          }
+        }
       };
     }
 
@@ -576,65 +601,57 @@ class MultiTurnTravelAssistant {
 
     return {
       thought: '继续收集信息',
-      answer: question,
+      answer: question
     };
   }
-
-  
 
   async handleConfirmation(session, intentResult) {
     if (intentResult.intent === INTENT_TYPES.CONFIRM) {
       return {
         thought: '用户确认，开始规划',
-        answer: '好的，正在为您规划最佳路线...',
+        answer: '好的，正在为您规划最佳路线...'
       };
     } else if (intentResult.intent === INTENT_TYPES.NEGATE) {
       await session.reset();
       await this.sessionManager.saveSession(session);
       return {
         thought: '用户取消，重新开始',
-        answer: '好的，我们重新开始。请告诉我您想去哪里？',
+        answer: '好的，我们重新开始。请告诉我您想去哪里？'
       };
     }
 
     return {
       thought: '等待用户确认',
-      answer: '请问这样安排可以吗？',
+      answer: '请问这样安排可以吗？'
     };
   }
-
-  
 
   async handleRecommendation(session, intentResult) {
     return {
       thought: '提供推荐',
-      answer: '根据您的情况，我为您推荐以下方案...',
+      answer: '根据您的情况，我为您推荐以下方案...'
     };
   }
-
-  
 
   async handleAdjustment(session, intentResult) {
     if (intentResult.adjustment) {
       return {
         thought: '调整偏好',
-        answer: '好的，已经根据您的偏好调整了推荐方案。',
+        answer: '好的，已经根据您的偏好调整了推荐方案。'
       };
     }
 
     return {
       thought: '等待调整指示',
-      answer: '请问您想如何调整？',
+      answer: '请问您想如何调整？'
     };
   }
-
-  
 
   async executeInstruction(instruction, session) {
     if (!instruction || typeof instruction !== 'object') {
       return {
         thought: '指令格式错误',
-        answer: '抱歉，无法理解您的需求，请稍后重试。',
+        answer: '抱歉，无法理解您的需求，请稍后重试。'
       };
     }
 
@@ -646,17 +663,21 @@ class MultiTurnTravelAssistant {
       return {
         thought: '置信度低',
         answer:
-          '抱歉，我不太理解您的需求。请用简单清晰的语言告诉我您的需求，谢谢！',
+          '抱歉，我不太理解您的需求。请用简单清晰的语言告诉我您的需求，谢谢！'
       };
     }
 
     const enrichedParams = {
       ...params,
       originalMessage:
-        instruction._originalMessage || params.originalMessage || '',
+        instruction._originalMessage || params.originalMessage || ''
     };
 
-    return await this.skillManager.executeSkill(selected_skill, enrichedParams, session);
+    return await this.skillManager.executeSkill(
+      selected_skill,
+      enrichedParams,
+      session
+    );
   }
   isRouteRequest(message) {
     const { origin, destination } = this.parseOriginAndDestination(message);
@@ -694,13 +715,13 @@ class MultiTurnTravelAssistant {
     if (!center) {
       return {
         thought: '缺少搜索中心点',
-        answer: '请问您想在哪里附近搜索？',
+        answer: '请问您想在哪里附近搜索？'
       };
     }
 
     const poiSearch = {
       enabled: true,
-      keywords: keywords || '地点',
+      keywords: keywords || '地点'
     };
 
     return await this.handlePoiSearch(session, center, poiSearch);
@@ -733,7 +754,7 @@ class MultiTurnTravelAssistant {
 
       const walkingMatch = recommended.duration.match(/步行(\d+)米/);
       if (walkingMatch) {
-        const walkingDistance = parseInt(walkingMatch[1]);
+        const walkingDistance = parseInt(walkingMatch[1], 10);
         if (walkingDistance > 1000) {
           suggestions.push(
             `步行距离较长${walkingDistance}米，记得穿舒适的鞋子👟`
@@ -754,8 +775,8 @@ class MultiTurnTravelAssistant {
       const secondDurationMatch = secondOption.duration.match(/(\d+)分钟/);
 
       if (firstDurationMatch && secondDurationMatch) {
-        const firstDuration = parseInt(firstDurationMatch[1]);
-        const secondDuration = parseInt(secondDurationMatch[1]);
+        const firstDuration = parseInt(firstDurationMatch[1], 10);
+        const secondDuration = parseInt(secondDurationMatch[1], 10);
         const diff = secondDuration - firstDuration;
 
         if (diff > 30 && recommended.type === '公共交通') {
@@ -776,7 +797,7 @@ class MultiTurnTravelAssistant {
     if (!lastPoiResults || lastPoiResults.length <= currentIndex + 5) {
       return {
         thought: '没有更多结果',
-        answer: '抱歉，没有更多结果了。',
+        answer: '抱歉，没有更多结果了。'
       };
     }
 
@@ -797,21 +818,18 @@ class MultiTurnTravelAssistant {
 
     return {
       thought: '显示更多结果',
-      answer: answer,
+      answer: answer
     };
   }
 
   async handleAdjust(params, session) {
     const { preference } = params;
 
-
     return {
       thought: '调整偏好',
-      answer: `好的，已经根据您的偏好"${preference}"调整了推荐方案。`,
+      answer: `好的，已经根据您的偏好"${preference}"调整了推荐方案。`
     };
   }
-
-  
 
   async handleFallbackLogic(session, intentResult, userInput) {
     this.updateSessionFromIntent(session, intentResult);
@@ -820,27 +838,30 @@ class MultiTurnTravelAssistant {
 
     if (intentResult.isWeather) {
       if (intentResult.multi_location && intentResult.locations) {
-        return await this.skillManager.executeSkill('WeatherSkill',
+        return await this.skillManager.executeSkill(
+          'WeatherSkill',
           {
             locations: intentResult.locations,
             multi_location: true,
-            time: intentResult.time || null,
+            time: intentResult.time || null
           },
           session
         );
       } else if (intentResult.origin) {
-        return await this.skillManager.executeSkill('WeatherSkill',
+        return await this.skillManager.executeSkill(
+          'WeatherSkill',
           {
             location: intentResult.origin,
-            time: intentResult.time || null,
+            time: intentResult.time || null
           },
           session
         );
       } else if (intentResult.location) {
-        return await this.skillManager.executeSkill('WeatherSkill',
+        return await this.skillManager.executeSkill(
+          'WeatherSkill',
           {
             location: intentResult.location,
-            time: intentResult.time || null,
+            time: intentResult.time || null
           },
           session
         );
@@ -855,7 +876,7 @@ class MultiTurnTravelAssistant {
       } else {
         return {
           thought: '缺少搜索中心点',
-          answer: '请问您想在哪里附近搜索？',
+          answer: '请问您想在哪里附近搜索？'
         };
       }
     } else if (intentResult.intent === INTENT_TYPES.UNKNOWN) {
@@ -863,7 +884,7 @@ class MultiTurnTravelAssistant {
       return {
         thought: '无法识别用户意图',
         answer:
-          '抱歉，我不太理解您的需求。我可以帮您：\n\n1. 路线规划：例如 "从广州到北京怎么走"\n2. 周边搜索：例如 "广州塔附近有什么餐厅"\n3. 行程推荐：例如 "周末去哪里玩比较好"\n\n请用简单清晰的语言告诉我您的需求，谢谢！',
+          '抱歉，我不太理解您的需求。我可以帮您：\n\n1. 路线规划：例如 "从广州到北京怎么走"\n2. 周边搜索：例如 "广州塔附近有什么餐厅"\n3. 行程推荐：例如 "周末去哪里玩比较好"\n\n请用简单清晰的语言告诉我您的需求，谢谢！'
       };
     } else {
       const nextState = determineNextState(session, intentResult);
@@ -903,14 +924,14 @@ class MultiTurnTravelAssistant {
       }
       return {
         thought: '等待地点信息',
-        answer: '请问您想在哪个地点附近搜索？',
+        answer: '请问您想在哪个地点附近搜索？'
       };
     }
 
     return {
       thought: '初始状态',
       answer:
-        '您好！我是旅行助手。我可以帮您：\n1. 规划路线：例如"从广州到北京怎么走"\n2. 搜索周边：例如"广州塔附近有什么餐厅"\n3. 了解地点：例如"广州塔在哪里"\n\n请告诉我您的需求！',
+        '您好！我是旅行助手。我可以帮您：\n1. 规划路线：例如"从广州到北京怎么走"\n2. 搜索周边：例如"广州塔附近有什么餐厅"\n3. 了解地点：例如"广州塔在哪里"\n\n请告诉我您的需求！'
     };
   }
 }

@@ -11,7 +11,7 @@ const DIALOG_STATES = {
   COLLECTING_TIME: 'COLLECTING_TIME',
   CONFIRMING: 'CONFIRMING',
   RECOMMENDING: 'RECOMMENDING',
-  ADJUSTING: 'ADJUSTING',
+  ADJUSTING: 'ADJUSTING'
 };
 
 const INTENT_TYPES = {
@@ -25,7 +25,7 @@ const INTENT_TYPES = {
   GREETING: 'GREETING',
   CONTINUE_JOURNEY: 'CONTINUE_JOURNEY',
   NEW_JOURNEY: 'NEW_JOURNEY',
-  UNKNOWN: 'UNKNOWN',
+  UNKNOWN: 'UNKNOWN'
 };
 
 class ConversationSession {
@@ -38,7 +38,7 @@ class ConversationSession {
       budget: null,
       preferredTime: null,
       preferredTransport: null,
-      passengers: null,
+      passengers: null
     };
     this.dialogHistory = [];
     this.lastRecommendation = null;
@@ -54,7 +54,7 @@ class ConversationSession {
     this.tripHistory = [];
     this.context = {
       lastMentionedCity: null,
-      currentCity: null,
+      currentCity: null
     };
     this.lastPoiResults = null;
     this.lastPoiIndex = 0;
@@ -113,7 +113,7 @@ class ConversationSession {
     this.dialogHistory.push({
       user: userInput,
       system: systemResponse,
-      timestamp: Date.now(),
+      timestamp: Date.now()
     });
     if (this.dialogHistory.length > 10) {
       this.dialogHistory = this.dialogHistory.slice(-10);
@@ -160,7 +160,7 @@ class ConversationSession {
       budget: null,
       preferredTime: null,
       preferredTransport: null,
-      passengers: null,
+      passengers: null
     };
     this.dialogHistory = [];
     this.lastRecommendation = null;
@@ -172,7 +172,7 @@ class ConversationSession {
     this.currentLng = null;
     this.context = {
       lastMentionedCity: null,
-      currentCity: null,
+      currentCity: null
     };
     this.lastPoiResults = null;
     this.lastPoiIndex = 0;
@@ -254,7 +254,7 @@ class ConversationSession {
       from: origin,
       to: destination,
       timestamp: Date.now(),
-      completed: true,
+      completed: true
     });
     if (this.tripHistory.length > MAX_TRIP_HISTORY) {
       this.tripHistory = this.tripHistory.slice(-MAX_TRIP_HISTORY);
@@ -296,10 +296,6 @@ class ConversationSession {
     return this.lastOrigin;
   }
 
-  getLastDestination() {
-    return this.lastDestination;
-  }
-
   getLastSearchedLocation() {
     return this.lastSearchedLocation;
   }
@@ -313,7 +309,7 @@ class ConversationSession {
       this.locationHistory.push({
         location: location,
         role: role,
-        timestamp: Date.now(),
+        timestamp: Date.now()
       });
       if (this.locationHistory.length > 10) {
         this.locationHistory.shift();
@@ -329,7 +325,9 @@ class ConversationSession {
       input.includes('然后去') ||
       input.includes('接着去')
     ) {
-      if (this.lastDestination) return this.lastDestination;
+      if (this.lastDestination) {
+        return this.lastDestination;
+      }
     }
 
     if (
@@ -416,7 +414,7 @@ class ConversationSession {
       lastPoiIndex: this.lastPoiIndex,
       poiSearch: this.poiSearch,
       lastPoiKeywords: this.lastPoiKeywords || null,
-      pendingRouteInfo: this.pendingRouteInfo,
+      pendingRouteInfo: this.pendingRouteInfo
     };
   }
 
@@ -438,7 +436,7 @@ class ConversationSession {
     session.tripHistory = json.tripHistory || [];
     session.context = json.context || {
       lastMentionedCity: null,
-      currentCity: null,
+      currentCity: null
     };
     session.lastPoiResults = json.lastPoiResults;
     session.lastPoiIndex = json.lastPoiIndex || 0;
@@ -451,14 +449,22 @@ class ConversationSession {
 
 class SessionManager {
   constructor() {
+    this.redisLastErrorLog = 0;
     this.redisClient = createClient({
       url: process.env.REDIS_URL || 'redis://localhost:6379',
       socket: {
-        reconnectStrategy: retries => Math.min(retries * 200, 5000),
-      },
+        reconnectStrategy: retries => Math.min(retries * 200, 5000)
+      }
     });
     this.redisClient.on('error', err => {
-      console.error('[SessionManager] Redis 错误:', err && err.message);
+      const now = Date.now();
+      if (now - this.redisLastErrorLog >= 60000) {
+        this.redisLastErrorLog = now;
+        console.warn(
+          '[SessionManager] Redis 不可用，会话降级到内存存储:',
+          (err && (err.message || err.code)) || String(err)
+        );
+      }
     });
     this.redisClient.on('ready', () => {
       this.redisConnected = true;
@@ -492,7 +498,7 @@ class SessionManager {
     try {
       const ready = await Promise.race([
         this.connectPromise.then(() => this.redisConnected),
-        timeout,
+        timeout
       ]);
       return ready === true && this.redisClient.isReady === true;
     } finally {
@@ -614,5 +620,5 @@ module.exports = {
   DIALOG_STATES,
   INTENT_TYPES,
   ConversationSession,
-  SessionManager,
+  SessionManager
 };

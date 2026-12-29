@@ -1,6 +1,3 @@
-
-
-
 const SkillManager = require('../../src/skills/SkillManager');
 
 jest.mock('../../src/skills/RouteSkill');
@@ -24,19 +21,19 @@ describe('SkillManager', () => {
 
   beforeEach(() => {
     jest.clearAllMocks();
-    
+
     mockMcp = {
       geocode: jest.fn(),
       getDirections: jest.fn(),
       searchNearby: jest.fn()
     };
-    
+
     mockWeather = {
       getWeatherByCityName: jest.fn(),
       generateSmartAdvice: jest.fn(),
       generateNaturalLanguageAdvice: jest.fn()
     };
-    
+
     skillManager = new SkillManager(mockMcp, mockWeather);
   });
 
@@ -54,41 +51,65 @@ describe('SkillManager', () => {
   describe('executeSkill', () => {
     it('should execute existing skill', async () => {
       const mockSkill = {
-        execute: jest.fn().mockResolvedValue({ thought: 'Skill executed', answer: 'Skill result' })
+        execute: jest.fn().mockResolvedValue({
+          thought: 'Skill executed',
+          answer: 'Skill result'
+        })
       };
-      
+
       skillManager.skills.TestSkill = mockSkill;
-      
+
       const params = { test: 'data' };
       const session = {};
-      const result = await skillManager.executeSkill('TestSkill', params, session);
-      
+      const result = await skillManager.executeSkill(
+        'TestSkill',
+        params,
+        session
+      );
+
       expect(mockSkill.execute).toHaveBeenCalledWith(params, session);
-      expect(result).toEqual({ thought: 'Skill executed', answer: 'Skill result' });
+      expect(result).toEqual({
+        thought: 'Skill executed',
+        answer: 'Skill result'
+      });
     });
 
     it('should return error for unknown skill', async () => {
       const params = { test: 'data' };
       const session = {};
-      const result = await skillManager.executeSkill('UnknownSkill', params, session);
-      
+      const result = await skillManager.executeSkill(
+        'UnknownSkill',
+        params,
+        session
+      );
+
       expect(result.thought).toBe('未知技能');
-      expect(result.answer).toBe('抱歉，我还不会处理这类问题。请用简单清晰的语言告诉我您的需求，谢谢！');
+      expect(result.answer).toBe(
+        '抱歉，我还不会处理这类问题。请用简单清晰的语言告诉我您的需求，谢谢！'
+      );
     });
 
     it('should handle skill execution error', async () => {
       const mockSkill = {
-        execute: jest.fn().mockRejectedValue(new Error('Skill execution failed'))
+        execute: jest
+          .fn()
+          .mockRejectedValue(new Error('Skill execution failed'))
       };
-      
+
       skillManager.skills.TestSkill = mockSkill;
-      
+
       const params = { test: 'data' };
       const session = {};
-      const result = await skillManager.executeSkill('TestSkill', params, session);
-      
+      const result = await skillManager.executeSkill(
+        'TestSkill',
+        params,
+        session
+      );
+
       expect(result.thought).toBe('技能执行失败');
-      expect(result.answer).toBe('抱歉，处理您的请求时出现了问题，请稍后重试。');
+      expect(result.answer).toBe(
+        '抱歉，处理您的请求时出现了问题，请稍后重试。'
+      );
     });
   });
 

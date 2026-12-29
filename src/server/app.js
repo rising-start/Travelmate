@@ -6,7 +6,7 @@ const debug = require('../utils/debug');
 const rl = readline.createInterface({
   input: process.stdin,
   output: process.stdout,
-  prompt: '请输入您的问题: ',
+  prompt: '请输入您的问题: '
 });
 
 const multiTurnAssistant = new MultiTurnTravelAssistant();
@@ -18,7 +18,7 @@ console.log('输入 "退出" 或 "quit" 结束对话。');
 console.log('输入 "重置" 或 "reset" 重置会话。');
 rl.prompt();
 
-rl.on('line', async (line) => {
+rl.on('line', async line => {
   const input = line.trim();
 
   if (input === '退出' || input === 'quit') {
@@ -52,7 +52,7 @@ rl.on('line', async (line) => {
             console.log(`预计时间: ${scheme.duration}`);
             if (scheme.steps) {
               console.log('步骤:');
-              scheme.steps.forEach((step) => {
+              scheme.steps.forEach(step => {
                 console.log(`- ${step.instruction}`);
               });
             }

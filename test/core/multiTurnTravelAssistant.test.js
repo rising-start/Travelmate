@@ -1,6 +1,3 @@
-
-
-
 const MultiTurnTravelAssistant = require('../../src/core/multiTurnTravelAssistant');
 
 jest.mock('../../src/services/llm');
@@ -19,7 +16,14 @@ describe('MultiTurnTravelAssistant', () => {
 
   describe('isResetCommand', () => {
     it('should return true for reset commands', () => {
-      const resetCommands = ['重新开始', '重新来', '算了', '取消', 'reset', '重新'];
+      const resetCommands = [
+        '重新开始',
+        '重新来',
+        '算了',
+        '取消',
+        'reset',
+        '重新'
+      ];
       resetCommands.forEach(command => {
         expect(assistant.isResetCommand(command)).toBe(true);
       });
@@ -38,8 +42,11 @@ describe('MultiTurnTravelAssistant', () => {
       const session = {
         getBestLocationForContext: jest.fn().mockReturnValue(null)
       };
-      const result = assistant.fallbackIntentParsing('北京附近有什么好吃的', session);
-      expect(result.intent).toBe('query');
+      const result = assistant.fallbackIntentParsing(
+        '北京附近有什么好吃的',
+        session
+      );
+      expect(result.intent).toBe('QUERY');
       expect(result.poi_search).toBeDefined();
     });
 
@@ -48,29 +55,29 @@ describe('MultiTurnTravelAssistant', () => {
         getBestLocationForContext: jest.fn().mockReturnValue(null)
       };
       const result = assistant.fallbackIntentParsing('从上海到北京', session);
-      expect(result.intent).toBe('route');
+      expect(result.intent).toBe('PROVIDE_INFO');
       expect(result.hasRouteIntent).toBe(true);
     });
   });
 
   describe('normalizeIntentResult', () => {
     it('should normalize clarify intent', () => {
-      const llmResult = { intent: 'clarify' };
+      const llmResult = { intent: 'CLARIFY' };
       const result = assistant.normalizeIntentResult(llmResult);
-      expect(result.intent).toBe('clarify');
+      expect(result.intent).toBe('CLARIFY');
       expect(result.clarification).toBe('您指的是哪里？');
     });
 
     it('should normalize confirm intent', () => {
-      const llmResult = { intent: 'confirm' };
+      const llmResult = { intent: 'CONFIRM' };
       const result = assistant.normalizeIntentResult(llmResult);
-      expect(result.intent).toBe('confirm');
+      expect(result.intent).toBe('CONFIRM');
     });
 
     it('should normalize unknown intent', () => {
       const llmResult = {};
       const result = assistant.normalizeIntentResult(llmResult);
-      expect(result.intent).toBe('unknown');
+      expect(result.intent).toBe('UNKNOWN');
     });
   });
 
@@ -99,16 +106,26 @@ describe('MultiTurnTravelAssistant', () => {
       const center = '北京';
       const poiSearch = { keywords: '餐厅', radius: 1000 };
       const mockResult = { thought: 'POI搜索完成', answer: '搜索结果' };
-      
-      assistant.skillManager.executeSkill = jest.fn().mockResolvedValue(mockResult);
-      const result = await assistant.handlePoiSearch(session, center, poiSearch);
-      
-      expect(assistant.skillManager.executeSkill).toHaveBeenCalledWith('POISkill', {
-        center: '北京',
-        keywords: '餐厅',
-        radius: 1000,
-        limit: 10
-      }, session);
+
+      assistant.skillManager.executeSkill = jest
+        .fn()
+        .mockResolvedValue(mockResult);
+      const result = await assistant.handlePoiSearch(
+        session,
+        center,
+        poiSearch
+      );
+
+      expect(assistant.skillManager.executeSkill).toHaveBeenCalledWith(
+        'POISkill',
+        {
+          center: '北京',
+          keywords: '餐厅',
+          radius: 1000,
+          limit: 20
+        },
+        session
+      );
       expect(result).toEqual(mockResult);
     });
   });
@@ -122,7 +139,10 @@ describe('MultiTurnTravelAssistant', () => {
         getMissingInfo: jest.fn().mockReturnValue(['origin'])
       };
       const intentResult = {};
-      const result = await assistant.handleInfoCollection(session, intentResult);
+      const result = await assistant.handleInfoCollection(
+        session,
+        intentResult
+      );
       expect(result.answer).toBe('请问您从哪里出发？');
     });
 
@@ -134,7 +154,10 @@ describe('MultiTurnTravelAssistant', () => {
         getMissingInfo: jest.fn().mockReturnValue(['destination'])
       };
       const intentResult = {};
-      const result = await assistant.handleInfoCollection(session, intentResult);
+      const result = await assistant.handleInfoCollection(
+        session,
+        intentResult
+      );
       expect(result.answer).toBe('您想去哪里？');
     });
   });
@@ -142,7 +165,7 @@ describe('MultiTurnTravelAssistant', () => {
   describe('handleConfirmation', () => {
     it('should handle confirm intent', async () => {
       const session = {};
-      const intentResult = { intent: 'confirm' };
+      const intentResult = { intent: 'CONFIRM' };
       const result = await assistant.handleConfirmation(session, intentResult);
       expect(result.answer).toBe('好的，正在为您规划最佳路线...');
     });
@@ -151,7 +174,7 @@ describe('MultiTurnTravelAssistant', () => {
       const session = {
         reset: jest.fn()
       };
-      const intentResult = { intent: 'negate' };
+      const intentResult = { intent: 'NEGATE' };
       const result = await assistant.handleConfirmation(session, intentResult);
       expect(session.reset).toHaveBeenCalled();
       expect(result.answer).toBe('好的，我们重新开始。请告诉我您想去哪里？');
@@ -173,7 +196,9 @@ describe('MultiTurnTravelAssistant', () => {
         confidence: 0.5
       };
       const result = await assistant.executeInstruction(instruction, session);
-      expect(result.answer).toBe('抱歉，我不太理解您的需求。请用简单清晰的语言告诉我您的需求，谢谢！');
+      expect(result.answer).toBe(
+        '抱歉，我不太理解您的需求。请用简单清晰的语言告诉我您的需求，谢谢！'
+      );
     });
 
     it('should call skill manager for valid instruction', async () => {
@@ -184,15 +209,21 @@ describe('MultiTurnTravelAssistant', () => {
         confidence: 0.8
       };
       const mockResult = { thought: '路线规划完成', answer: '路线结果' };
-      
-      assistant.skillManager.executeSkill = jest.fn().mockResolvedValue(mockResult);
+
+      assistant.skillManager.executeSkill = jest
+        .fn()
+        .mockResolvedValue(mockResult);
       const result = await assistant.executeInstruction(instruction, session);
-      
-      expect(assistant.skillManager.executeSkill).toHaveBeenCalledWith('RouteSkill', {
-        origin: '上海',
-        destination: '北京',
-        originalMessage: ''
-      }, session);
+
+      expect(assistant.skillManager.executeSkill).toHaveBeenCalledWith(
+        'RouteSkill',
+        {
+          origin: '上海',
+          destination: '北京',
+          originalMessage: ''
+        },
+        session
+      );
       expect(result).toEqual(mockResult);
     });
   });
