@@ -193,7 +193,7 @@ travel-assistant/
 ├── web/                  # Vue 3 + Vite 前端工程（构建产物 web/dist 由后端托管）
 │   ├── index.html        # Vite 入口
 │   ├── public/404.html   # 404 页面
-│   └── src/              # components / stores / api / assets
+│   └── src/              # views / router / components / stores / api / assets
 ├── .github/workflows/    # GitHub Actions CI/CD
 ├── docker-compose.yml    # 应用 + Redis + Milvus
 ├── docker-compose-milvus.yml
@@ -218,6 +218,7 @@ travel-assistant/
 | `GET` `POST` | `/api/session` | 由服务端签发会话 ID |
 | `POST` | `/api/update-location` | 更新会话中的当前位置 |
 | `POST` | `/api/reverse-geocode` | 逆地理编码（经纬度 → 行政区地址） |
+| `POST` | `/api/poi/search` | 周边 POI 分页搜索（分类 / 关键词 / 翻页） |
 | `POST` | `/api/chat` | 多轮对话主入口 |
 
 ### `POST /api/plan-route`
@@ -225,6 +226,38 @@ travel-assistant/
 ```jsonc
 // Request
 { "origin": "北京", "destination": "上海" }
+```
+
+### `POST /api/poi/search`
+
+```jsonc
+// Request
+{
+  "center": "杭州西湖",      // 可选，与 lat/lng 二选一，lat/lng 优先
+  "lat": 30.246,
+  "lng": 120.150,
+  "keyword": "火锅",         // 可选
+  "category": "food",        // 可选：all / food / sight / hotel / shopping，默认 all
+  "page": 1,                 // 可选，默认 1，最大 100
+  "pageSize": 25             // 可选，默认 25，最大 25
+}
+
+// Response
+{
+  "success": true,
+  "data": {
+    "center": "杭州西湖",
+    "lat": 30.246,
+    "lng": 120.15,
+    "category": "food",
+    "keyword": "火锅",
+    "page": 1,
+    "pageSize": 25,
+    "total": 47,
+    "hasMore": true,
+    "items": []
+  }
+}
 ```
 
 ### `POST /api/chat`
@@ -300,7 +333,7 @@ npm run format    # Prettier 格式化
 | 分类 | 选型 |
 | :--- | :--- |
 | 运行时 | Node.js（原生 `http` 模块） |
-| 前端 | Vue 3（Composition API + SFC）、Vite、Pinia、Vitest |
+| 前端 | Vue 3（Composition API + SFC）、Vue Router、Vite、Pinia、Vitest |
 | 外部能力 | 高德地图 API、和风天气 API |
 | AI | LLM 意图理解、`@xenova/transformers` 本地 Embedding |
 | 存储 | Redis（会话）、Milvus / Vectra（向量检索） |
