@@ -44,6 +44,21 @@ const MAX_ADDRESS_VARIATIONS = 8;
 const GEOCODE_CACHE_TTL_MS = 5 * 60 * 1000;
 const GEOCODE_CACHE_MAX = 500;
 
+function mapAmapPoi(poi) {
+  const [lng, lat] = String(poi.location || '').split(',');
+  return {
+    name: poi.name,
+    address: poi.address || '',
+    distance: parseInt(poi.distance, 10) || 0,
+    location: {
+      longitude: parseFloat(lng) || 0,
+      latitude: parseFloat(lat) || 0
+    },
+    tel: poi.tel || '',
+    type: poi.type || ''
+  };
+}
+
 class MCP {
   constructor(apiKey) {
     this.apiKey = apiKey || getMapApiKey();
@@ -1241,19 +1256,7 @@ class MCP {
       const result = JSON.parse(data);
 
       if (result.status === '1' && result.pois && result.pois.length > 0) {
-        return result.pois
-          .map(poi => ({
-            name: poi.name,
-            address: poi.address || '',
-            distance: parseInt(poi.distance, 10) || 0,
-            location: {
-              longitude: parseFloat(poi.location.split(',')[0]),
-              latitude: parseFloat(poi.location.split(',')[1])
-            },
-            tel: poi.tel || '',
-            type: poi.type || ''
-          }))
-          .slice(0, limit);
+        return result.pois.map(mapAmapPoi).slice(0, limit);
       } else {
         return [];
       }
@@ -1314,17 +1317,7 @@ class MCP {
         return { pois: [], total: 0 };
       }
 
-      const pois = result.pois.map(poi => ({
-        name: poi.name,
-        address: poi.address || '',
-        distance: parseInt(poi.distance, 10) || 0,
-        location: {
-          longitude: parseFloat(String(poi.location).split(',')[0]),
-          latitude: parseFloat(String(poi.location).split(',')[1])
-        },
-        tel: poi.tel || '',
-        type: poi.type || ''
-      }));
+      const pois = result.pois.map(mapAmapPoi);
       const parsedTotal = parseInt(result.count, 10);
       return {
         pois,
