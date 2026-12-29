@@ -927,3 +927,209 @@
             background: var(--card-color);
             color: var(--text-color);
         }
+
+        /* ===== 附近搜索 ===== */
+        .nearby-search-button {
+            background: var(--input-bg);
+            color: var(--text-color);
+            border: 1px solid var(--border-color);
+        }
+
+        .nearby-search-button:hover {
+            border-color: var(--primary-color);
+            color: var(--primary-color);
+        }
+
+        .sidebar.collapsed .nearby-search-button::before {
+            content: '🔍';
+        }
+
+        .header-search {
+            display: flex;
+            gap: 8px;
+            margin-top: 10px;
+        }
+
+        .header-search-input {
+            flex: 1;
+            min-width: 0;
+            padding: 8px 12px;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            color: var(--text-color);
+            background: var(--card-color);
+        }
+
+        .header-search-button {
+            padding: 8px 14px;
+            border: none;
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.25);
+            color: #fff;
+            font-size: 14px;
+            cursor: pointer;
+        }
+
+        .search-container {
+            flex: 1;
+            width: 100%;
+            max-width: 960px;
+            margin: 0 auto;
+            padding: 20px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .search-topbar {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .search-back-button {
+            background: var(--card-color);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 8px 14px;
+            font-size: 14px;
+            color: var(--text-color);
+            cursor: pointer;
+        }
+
+        .search-bar {
+            background: var(--card-color);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .search-input-row {
+            display: flex;
+            gap: 8px;
+        }
+
+        .search-input {
+            flex: 1;
+            min-width: 0;
+            padding: 10px 14px;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            background: var(--input-bg);
+            color: var(--text-color);
+            font-size: 15px;
+        }
+
+        .search-submit {
+            padding: 10px 18px;
+            border: none;
+            border-radius: 8px;
+            background: var(--primary-color);
+            color: #fff;
+            font-size: 15px;
+            cursor: pointer;
+        }
+
+        .search-category-tabs {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .search-category-tab {
+            padding: 6px 14px;
+            border-radius: 16px;
+            border: 1px solid var(--border-color);
+            background: var(--input-bg);
+            color: var(--text-color);
+            font-size: 14px;
+            cursor: pointer;
+        }
+
+        .search-category-tab.active {
+            background: var(--primary-color);
+            border-color: var(--primary-color);
+            color: #fff;
+        }
+
+        .search-center-row {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+            font-size: 13px;
+            color: var(--text-secondary);
+        }
+
+        .search-center-input {
+            flex: 1;
+            min-width: 160px;
+            padding: 6px 10px;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            background: var(--input-bg);
+            color: var(--text-color);
+            font-size: 14px;
+        }
+
+        .search-link-button {
+            background: none;
+            border: none;
+            padding: 0;
+            color: var(--primary-color);
+            font-size: 13px;
+            cursor: pointer;
+        }
+
+        .search-result-summary {
+            font-size: 13px;
+            color: var(--text-secondary);
+        }
+
+        .search-result-list {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .search-empty {
+            background: var(--card-color);
+            border: 1px dashed var(--border-color);
+            border-radius: 12px;
+            padding: 32px 16px;
+            text-align: center;
+            color: var(--text-secondary);
+            font-size: 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .poi-more-button {
+            margin-top: 10px;
+            width: 100%;
+            padding: 12px;
+            border-radius: 10px;
+            border: 1px solid var(--primary-color);
+            background: var(--card-color);
+            color: var(--primary-color);
+            font-size: 15px;
+            cursor: pointer;
+        }
+
+        .poi-more-button:hover {
+            background: var(--primary-color);
+            color: #fff;
+        }
+
+        .search-sentinel {
+            padding: 20px 0;
+            text-align: center;
+            color: var(--text-secondary);
+            font-size: 13px;
+        }
