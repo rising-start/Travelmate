@@ -200,6 +200,11 @@ export const useSessionStore = defineStore('session', () => {
       currentLng.value = lng;
       writeStorage('session', LAT_STORAGE_KEY, lat);
       writeStorage('session', LNG_STORAGE_KEY, lng);
+    } else {
+      currentLat.value = null;
+      currentLng.value = null;
+      removeStorage('session', LAT_STORAGE_KEY);
+      removeStorage('session', LNG_STORAGE_KEY);
     }
   }
 

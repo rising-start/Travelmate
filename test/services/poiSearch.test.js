@@ -91,6 +91,12 @@ describe('resolveCenter', () => {
     expect(await resolveCenter({ center: '不存在' }, mcp)).toBeNull();
     expect(await resolveCenter({}, mcp)).toBeNull();
   });
+
+  it('空白字符串坐标不视为有效中心', async () => {
+    const mcp = { geocode: jest.fn() };
+    expect(await resolveCenter({ lat: ' ', lng: ' ' }, mcp)).toBeNull();
+    expect(mcp.geocode).not.toHaveBeenCalled();
+  });
 });
 
 describe('searchPoi', () => {
@@ -130,6 +136,13 @@ describe('searchPoi', () => {
       { longitude: 120.1, latitude: 30.2 },
       { keywords: '', types: '050000', radius: 3000, page: 1, pageSize: 25 }
     );
+    expect(res.data.center).toBe('30.2000, 120.1000');
+    expect(res.data.lat).toBe(30.2);
+    expect(res.data.lng).toBe(120.1);
+    expect(res.data.category).toBe('food');
+    expect(res.data.keyword).toBe('');
+    expect(res.data.page).toBe(1);
+    expect(res.data.pageSize).toBe(25);
     expect(res.data.total).toBe(60);
     expect(res.data.hasMore).toBe(true);
     expect(res.data.items[0]).toEqual({

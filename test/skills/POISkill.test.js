@@ -47,7 +47,10 @@ describe('POISkill 展示前 10 条', () => {
     expect(result.data.category).toBe('food');
     expect(result.data.hasMore).toBe(true);
     expect(session.setLastPoiIndex).toHaveBeenCalledWith(10);
-    expect(session.setLastPoiResults).toHaveBeenCalled();
+    expect(session.setLastPoiResults).toHaveBeenCalledWith(
+      expect.arrayContaining([expect.objectContaining({ name: 'P20' })])
+    );
+    expect(session.setLastPoiResults.mock.calls[0][0]).toHaveLength(20);
   });
 
   it('结果不足 10 条时 hasMore 为 false', async () => {

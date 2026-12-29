@@ -76,6 +76,31 @@ describe('search store', () => {
     });
   });
 
+  it('会话仅更新地名时清除旧坐标，不再携带过期的经纬度', async () => {
+    const search = useSearchStore();
+    const session = useSessionStore();
+    session.setLocation('广州塔', 23.1, 113.3);
+    session.setLocation('北京');
+    api.searchPoi.mockResolvedValue({
+      success: true,
+      data: makeData({ center: '北京' })
+    });
+
+    expect(search.initFromQuery({})).toBe(true);
+    expect(search.center).toBe('北京');
+    expect(search.centerLat).toBeNull();
+    expect(search.centerLng).toBeNull();
+
+    await search.search();
+
+    expect(api.searchPoi).toHaveBeenCalledWith({
+      category: 'all',
+      page: 1,
+      pageSize: 25,
+      center: '北京'
+    });
+  });
+
   it('search 成功后写入结果与分页状态', async () => {
     api.searchPoi.mockResolvedValue({ success: true, data: makeData() });
     const search = useSearchStore();

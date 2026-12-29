@@ -101,7 +101,13 @@ function observeSentinel(element) {
   observer = new IntersectionObserver(
     entries => {
       const entry = entries[0];
-      if (entry && entry.isIntersecting && search.hasMore && !search.loading) {
+      if (
+        entry &&
+        entry.isIntersecting &&
+        search.hasMore &&
+        !search.loading &&
+        !search.error
+      ) {
         search.loadMore();
       }
     },

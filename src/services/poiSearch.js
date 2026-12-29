@@ -83,7 +83,10 @@ function resolveSearchFilter(keyword, category) {
 }
 
 function toFiniteNumber(value) {
-  if (value === null || value === undefined || value === '') {
+  if (value === null || value === undefined) {
+    return null;
+  }
+  if (typeof value === 'string' && value.trim() === '') {
     return null;
   }
   const num = Number(value);

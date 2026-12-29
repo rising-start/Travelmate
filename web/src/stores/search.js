@@ -171,6 +171,10 @@ export const useSearchStore = defineStore('search', () => {
     const seq = ++requestSeq;
     loading.value = true;
     error.value = '';
+    items.value = [];
+    page.value = 0;
+    total.value = 0;
+    hasMore.value = false;
     try {
       const response = await searchPoi(buildPayload(1));
       if (seq !== requestSeq) {
