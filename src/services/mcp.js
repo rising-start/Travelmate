@@ -1262,6 +1262,79 @@ class MCP {
       return [];
     }
   }
+
+  async searchNearbyPage(location, options = {}) {
+    try {
+      if (
+        !location ||
+        !Number.isFinite(location.longitude) ||
+        !Number.isFinite(location.latitude)
+      ) {
+        return { pois: [], total: 0 };
+      }
+
+      const pageRaw = Number.parseInt(options.page, 10);
+      const pageSizeRaw = Number.parseInt(options.pageSize, 10);
+      const page = Math.min(
+        Math.max(Number.isFinite(pageRaw) ? pageRaw : 1, 1),
+        100
+      );
+      const pageSize = Math.min(
+        Math.max(Number.isFinite(pageSizeRaw) ? pageSizeRaw : 25, 1),
+        25
+      );
+      const radiusRaw = Number(options.radius);
+      const radius =
+        Number.isFinite(radiusRaw) && radiusRaw > 0 ? radiusRaw : 3000;
+      const keywords = options.keywords ? String(options.keywords).trim() : '';
+      const types = options.types ? String(options.types).trim() : '';
+
+      const params = [
+        `key=${this.apiKey}`,
+        `location=${location.longitude},${location.latitude}`,
+        `radius=${radius}`,
+        'sortrule=distance',
+        `page_num=${page}`,
+        `offset=${pageSize}`
+      ];
+      if (keywords) {
+        params.push(`keywords=${encodeURIComponent(keywords)}`);
+      }
+      if (types) {
+        params.push(`types=${encodeURIComponent(types)}`);
+      }
+      const url = `https://restapi.amap.com/v3/place/around?${params.join(
+        '&'
+      )}`;
+
+      const data = await this.httpGet(url);
+      const result = JSON.parse(data);
+
+      if (result.status !== '1' || !Array.isArray(result.pois)) {
+        return { pois: [], total: 0 };
+      }
+
+      const pois = result.pois.map(poi => ({
+        name: poi.name,
+        address: poi.address || '',
+        distance: parseInt(poi.distance, 10) || 0,
+        location: {
+          longitude: parseFloat(String(poi.location).split(',')[0]),
+          latitude: parseFloat(String(poi.location).split(',')[1])
+        },
+        tel: poi.tel || '',
+        type: poi.type || ''
+      }));
+      const parsedTotal = parseInt(result.count, 10);
+      return {
+        pois,
+        total: Number.isFinite(parsedTotal) ? parsedTotal : pois.length
+      };
+    } catch (error) {
+      console.error('POI分页搜索失败:', error);
+      return { pois: [], total: 0 };
+    }
+  }
 }
 
 module.exports = MCP;
