@@ -13,6 +13,12 @@
       <button class="new-chat-button nearby-search-button" @click="goSearch">
         <span>🔍 附近搜索</span>
       </button>
+      <button
+        class="new-chat-button favorites-button"
+        @click="goFavorites"
+      >
+        <span>⭐ 我的收藏</span>
+      </button>
     </div>
     <SessionList
       @select-session="id => $emit('select-session', id)"
@@ -32,5 +38,9 @@ const router = useRouter();
 
 function goSearch() {
   router.push('/search');
+}
+
+function goFavorites() {
+  router.push('/favorites');
 }
 </script>

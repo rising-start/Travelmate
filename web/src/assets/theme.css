@@ -1133,3 +1133,120 @@
             color: var(--text-secondary);
             font-size: 13px;
         }
+
+        .favorites-button {
+            background: var(--input-bg);
+            color: var(--text-color);
+            border: 1px solid var(--border-color);
+        }
+
+        .favorites-button:hover {
+            border-color: var(--primary-color);
+            color: var(--primary-color);
+        }
+
+        .sidebar.collapsed .favorites-button::before {
+            content: '⭐';
+        }
+
+        .favorites-title {
+            font-size: 18px;
+            color: var(--text-color);
+        }
+
+        .action-button.favorited {
+            border-color: #f06292;
+            color: #e91e63;
+            background: #fce4ec;
+        }
+
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.45);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1100;
+            padding: 16px;
+        }
+
+        .phone-dialog {
+            background: var(--card-color);
+            color: var(--text-color);
+            border: 1px solid var(--border-color);
+            border-radius: 14px;
+            width: 100%;
+            max-width: 360px;
+            padding: 20px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+        }
+
+        .phone-dialog-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 12px;
+        }
+
+        .phone-dialog-header h3 {
+            font-size: 16px;
+            color: var(--text-color);
+        }
+
+        .phone-dialog-close {
+            background: none;
+            border: none;
+            color: var(--text-secondary);
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        .phone-dialog-name {
+            font-size: 14px;
+            color: var(--text-secondary);
+            margin-bottom: 10px;
+        }
+
+        .phone-dialog-number {
+            background: var(--input-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            padding: 16px;
+            text-align: center;
+            font-size: 22px;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+            color: var(--text-color);
+            user-select: all;
+            word-break: break-all;
+        }
+
+        .phone-dialog-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 16px;
+        }
+
+        .phone-dialog-call {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-decoration: none;
+            background: var(--primary-color);
+            color: #fff;
+            border-radius: 8px;
+            padding: 10px 12px;
+            font-size: 14px;
+        }
+
+        .phone-dialog-cancel {
+            padding: 10px 18px;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            background: var(--input-bg);
+            color: var(--text-color);
+            font-size: 14px;
+            cursor: pointer;
+        }

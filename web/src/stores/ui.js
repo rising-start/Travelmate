@@ -11,6 +11,7 @@ export const useUiStore = defineStore('ui', () => {
   );
   const sidebarCollapsed = ref(readStorage('local', SIDEBAR_KEY) === 'true');
   const toasts = ref([]);
+  const phoneDialog = ref(null);
 
   function applyTheme() {
     document.body.classList.toggle('dark-mode', theme.value === 'dark');
@@ -39,13 +40,24 @@ export const useUiStore = defineStore('ui', () => {
     }, 3000);
   }
 
+  function showPhoneDialog(tel, name = '') {
+    phoneDialog.value = { tel: String(tel || '').trim(), name };
+  }
+
+  function closePhoneDialog() {
+    phoneDialog.value = null;
+  }
+
   return {
     theme,
     sidebarCollapsed,
     toasts,
+    phoneDialog,
     initTheme,
     toggleTheme,
     toggleSidebar,
-    showToast
+    showToast,
+    showPhoneDialog,
+    closePhoneDialog
   };
 });
