@@ -241,7 +241,7 @@ export const useSearchStore = defineStore('search', () => {
       if (Number.isFinite(data.total)) {
         total.value = data.total;
       }
-      hasMore.value = Boolean(data.hasMore) && fresh.length > 0;
+      hasMore.value = Boolean(data.hasMore);
     } catch (err) {
       if (seq !== requestSeq) {
         return;
