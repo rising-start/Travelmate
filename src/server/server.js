@@ -10,6 +10,7 @@ const {
   verifySessionId
 } = require('../utils/sessionToken');
 const { sanitizeUserInput } = require('../utils/inputGuard');
+const { searchPoi } = require('../services/poiSearch');
 
 const MAX_BODY_BYTES = 64 * 1024;
 const RATE_LIMIT_WINDOW_MS = 60 * 1000;
@@ -282,6 +283,41 @@ const server = http.createServer((req, res) => {
     return;
   }
 
+  if (req.url === '/api/poi/search' && req.method === 'POST') {
+    readJsonBody(req, res, async body => {
+      let payload;
+      try {
+        payload = JSON.parse(body);
+      } catch {
+        res.writeHead(400, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ success: false, error: '请求体格式错误' }));
+        return;
+      }
+      try {
+        const result = await searchPoi(payload || {}, {
+          mcp: multiTurnAssistant.mcp
+        });
+        if (!result.ok) {
+          res.writeHead(result.status, { 'Content-Type': 'application/json' });
+          res.end(JSON.stringify({ success: false, error: result.error }));
+          return;
+        }
+        res.writeHead(200, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ success: true, data: result.data }));
+      } catch (error) {
+        logger.error('POI搜索错误:', error);
+        res.writeHead(500, { 'Content-Type': 'application/json' });
+        res.end(
+          JSON.stringify({
+            success: false,
+            error: error.message
+          })
+        );
+      }
+    });
+    return;
+  }
+
   if (req.url === '/api/chat' && req.method === 'POST') {
     readJsonBody(req, res, async body => {
       try {
@@ -369,10 +405,27 @@ const server = http.createServer((req, res) => {
   };
 
   const contentType = mimeTypes[extname] || 'application/octet-stream';
+  const isSpaRoute =
+    req.method === 'GET' &&
+    !requestedPath.startsWith('/api/') &&
+    path.extname(requestedPath) === '';
 
   fs.readFile(filePath, (error, content) => {
     if (error) {
-      if (error.code === 'ENOENT') {
+      if (error.code === 'ENOENT' && isSpaRoute) {
+        fs.readFile(
+          path.join(staticRoot, 'index.html'),
+          (indexError, indexContent) => {
+            if (indexError) {
+              res.writeHead(404, { 'Content-Type': 'text/html' });
+              res.end('<h1>404 - 页面未找到</h1>', 'utf-8');
+              return;
+            }
+            res.writeHead(200, { 'Content-Type': 'text/html' });
+            res.end(indexContent, 'utf-8');
+          }
+        );
+      } else if (error.code === 'ENOENT') {
         res.writeHead(404, { 'Content-Type': 'text/html' });
         res.end('<h1>404 - 页面未找到</h1>', 'utf-8');
       } else {
