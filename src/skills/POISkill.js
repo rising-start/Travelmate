@@ -1,3 +1,7 @@
+const { resolveSearchFilter } = require('../services/poiSearch');
+
+const DISPLAY_LIMIT = 10;
+
 class POISkill {
   constructor(mcp) {
     this.mcp = mcp;
@@ -129,11 +133,12 @@ class POISkill {
         pois = await this.searchWithFallback(center, keywords, radius, limit);
       }
 
-      const displayResults = pois.slice(0, 5);
+      const displayResults = pois.slice(0, DISPLAY_LIMIT);
       const answer = this.formatPoiAnswer(displayResults, center, keywords);
+      const { category } = resolveSearchFilter(keywords, 'all');
 
       session.setLastPoiResults(pois);
-      session.setLastPoiIndex(5);
+      session.setLastPoiIndex(DISPLAY_LIMIT);
       session.setLastPoiKeywords(keywords);
       session.updateLastSearchedLocation(center);
 
@@ -144,6 +149,8 @@ class POISkill {
           type: 'poi',
           center: center,
           keywords: keywords,
+          category: category,
+          hasMore: pois.length > displayResults.length,
           results: displayResults.map(poi => ({
             name: poi.name,
             distance: poi.distance,
