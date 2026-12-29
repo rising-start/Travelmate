@@ -44,18 +44,22 @@ const MAX_ADDRESS_VARIATIONS = 8;
 const GEOCODE_CACHE_TTL_MS = 5 * 60 * 1000;
 const GEOCODE_CACHE_MAX = 500;
 
+function toText(value) {
+  return typeof value === 'string' ? value : '';
+}
+
 function mapAmapPoi(poi) {
   const [lng, lat] = String(poi.location || '').split(',');
   return {
-    name: poi.name,
-    address: poi.address || '',
+    name: toText(poi.name),
+    address: toText(poi.address),
     distance: parseInt(poi.distance, 10) || 0,
     location: {
       longitude: parseFloat(lng) || 0,
       latitude: parseFloat(lat) || 0
     },
-    tel: poi.tel || '',
-    type: poi.type || ''
+    tel: toText(poi.tel),
+    type: toText(poi.type)
   };
 }
 

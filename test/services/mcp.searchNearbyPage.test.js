@@ -106,6 +106,33 @@ describe('MCP.searchNearbyPage', () => {
     expect(res).toEqual({ pois: [], total: 0 });
   });
 
+  it('高德返回空数组等非字符串字段时归一化为空串', async () => {
+    jest.spyOn(mcp, 'httpGet').mockResolvedValue(
+      JSON.stringify({
+        status: '1',
+        count: '1',
+        pois: [
+          {
+            name: 'C',
+            address: [],
+            distance: '5',
+            location: '120,30',
+            tel: [],
+            type: '餐饮服务'
+          }
+        ]
+      })
+    );
+
+    const res = await mcp.searchNearbyPage(
+      { longitude: 120, latitude: 30 },
+      {}
+    );
+    expect(res.pois[0].address).toBe('');
+    expect(res.pois[0].tel).toBe('');
+    expect(res.pois[0].type).toBe('餐饮服务');
+  });
+
   it('缺少坐标时返回空结果且不发请求', async () => {
     const spy = jest.spyOn(mcp, 'httpGet');
 
